@@ -27,3 +27,7 @@ models:
     max_leaf_nodes: 15
     min_samples_leaf: 20
     l2_regularization: 1.0
+# Alarm hysteresis: on at prediction_threshold, off below release_probability.
+release_probability: 0.35
+alarm_merge_gap_minutes: 30
+bootstrap_resamples: 500

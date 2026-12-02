@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "phase": 6,
+  "experiment_name": "Phase 6 baseline machine-learning comparison",
+  "status": "COMPLETE_EXPLORATORY_BASELINE_ML",
+  "evidence_status": "EXPLORATORY_NOT_RESEARCH_READY",
+  "target": "icme_binary",
+  "eligible_rows": 16602,
+  "independent_ready_intervals": [
+    "AUG2024_DEMO_INTERVAL",
+    "MAR2025_CIR_HSS_INTERVAL",
+    "OCT2024_ICME_INTERVAL",
+    "SEP2024_QUIET_INTERVAL"
+  ],
+  "folds": 4,
+  "models": {
+    "Logistic Regression": {
+      "type": "logistic_regression",
+      "C": 1.0,
+      "max_iter": 2500,
+      "class_weight": "balanced"
+    },
+    "Random Forest": {
+      "type": "random_forest",
+      "n_estimators": 200,
+      "min_samples_leaf": 5,
+      "max_features": "sqrt",
+      "class_weight": "balanced_subsample"
+    },
+    "Gradient Boosting": {
+      "type": "hist_gradient_boosting",
+      "max_iter": 120,
+      "learning_rate": 0.06,
+      "max_leaf_nodes": 15,
+      "min_samples_leaf": 20,
+      "l2_regularization": 1.0
+    }
+  },
+  "feature_source": "All label-free features declared by the Phase 4 feature dictionary",
+  "candidate_feature_count": 79,
+  "final_selected_feature_count": 79,
+  "prediction_threshold": 0.5,
+  "release_probability": 0.35,
+  "persistence_minutes": 3,
+  "alarm_merge_gap_minutes": 30,
+  "bootstrap_resamples": 500,
+  "primary_metric": "pr_auc",
+  "model_ranking": [
+    "Logistic Regression",
+    "Gradient Boosting",
+    "Random Forest"
+  ],
+  "summary_metrics": [
+    {
+      "model": "Logistic Regression",
+      "fold": "ALL_EVENTWISE_FOLDS",
+      "records": 16602,
+      "positive_minutes": 7640,
+      "negative_minutes": 8962,
+      "positive_rate": 0.46018551981688954,
+      "tn": 3712,
+      "fp": 5250,
+      "fn": 3004,
+      "tp": 4636,
+      "precision": 0.46894598422010925,
+      "recall": 0.6068062827225131,
+      "f1": 0.5290425653315075,
+      "pr_auc": 0.8427466538883874,
+      "roc_auc": 0.7250076790839519,
+      "false_alarm_episodes": 27,
+      "false_alarms_per_day": 4.338317339879491,
+      "positive_events": 2,
+      "detected_events": 2,
+      "detection_rate": 1.0,
+      "median_detection_delay_minutes": 62.0,
+      "missed_events": 0,
+      "pr_auc_scorable_folds": 1,
+      "roc_auc_scorable_folds": 1,
+      "pr_auc_chance_level": 0.5563433236652702,
+      "auc_note": "Mean over held-out folds containing both classes; single-class folds (all-quiet controls or all-event windows) have no defined AUC.",
+      "precision_ci95_low": 0.16044924702737548,
+      "precision_ci95_high": 0.7759025215131177,
+      "recall_ci95_low": 0.31156274664561956,
+      "recall_ci95_high": 0.8753014132500775,
+      "f1_ci95_low": 0.21432373015661058,
+      "f1_ci95_high": 0.7593581451316641,
+      "false_alarms_per_day_ci95_low": 2.801682262308897,
+      "false_alarms_per_day_ci95_high": 6.927497640991169
+    },
+    {
+      "model": "Random Forest",
+      "fold": "ALL_EVENTWISE_FOLDS",
+      "records": 16602,
+      "positive_minutes": 7640,
+      "negative_minutes": 8962,
+      "positive_rate": 0.46018551981688954,
+      "tn": 3019,
+      "fp": 5943,
+      "fn": 4554,
+      "tp": 3086,
+      "precision": 0.3417875733746816,
+      "recall": 0.4039267015706806,
+      "f1": 0.37026816245725597,
+      "pr_auc": 0.5620848144516324,
+      "roc_auc": 0.5143731880517661,
+      "false_alarm_episodes": 14,
+      "false_alarms_per_day": 2.249497879937514,
+      "positive_events": 2,
+      "detected_events": 2,
+      "detection_rate": 1.0,
+      "median_detection_delay_minutes": 0.0,
+      "missed_events": 0,
+      "pr_auc_scorable_folds": 1,
+      "roc_auc_scorable_folds": 1,
+      "pr_auc_chance_level": 0.5563433236652702,
+      "auc_note": "Mean over held-out folds containing both classes; single-class folds (all-quiet controls or all-event windows) have no defined AUC.",
+      "precision_ci95_low": 0.08808774649555957,
+      "precision_ci95_high": 0.6656077116579537,
+      "recall_ci95_low": 0.16291052063899256,
+      "recall_ci95_high": 0.6545442553588376,
+      "f1_ci95_low": 0.11087611605806096,
+      "f1_ci95_high": 0.5870409522680586,
+      "false_alarms_per_day_ci95_low": 1.4529971643080721,
+      "false_alarms_per_day_ci95_high": 4.534510431433629
+    },
+    {
+      "model": "Gradient Boosting",
+      "fold": "ALL_EVENTWISE_FOLDS",
+      "records": 16602,
+      "positive_minutes": 7640,
+      "negative_minutes": 8962,
+      "positive_rate": 0.46018551981688954,
+      "tn": 4980,
+      "fp": 3982,
+      "fn": 5853,
+      "tp": 1787,
+      "precision": 0.30975905702894785,
+      "recall": 0.23390052356020943,
+      "f1": 0.26653740025356104,
+      "pr_auc": 0.685809032821216,
+      "roc_auc": 0.6504055771889364,
+      "false_alarm_episodes": 18,
+      "false_alarms_per_day": 2.8922115599196605,
+      "positive_events": 2,
+      "detected_events": 2,
+      "detection_rate": 1.0,
+      "median_detection_delay_minutes": 76.0,
+      "missed_events": 0,
+      "pr_auc_scorable_folds": 1,
+      "roc_auc_scorable_folds": 1,
+      "pr_auc_chance_level": 0.5563433236652702,
+      "auc_note": "Mean over held-out folds containing both classes; single-class folds (all-quiet controls or all-event windows) have no defined AUC.",
+      "precision_ci95_low": 0.05461426709433974,
+      "precision_ci95_high": 0.7190200394880958,
+      "recall_ci95_low": 0.04283831595110524,
+      "recall_ci95_high": 0.39595187129503134,
+      "f1_ci95_low": 0.04632868520089021,
+      "f1_ci95_high": 0.430348618615141,
+      "false_alarms_per_day_ci95_low": 1.3930256981803373,
+      "false_alarms_per_day_ci95_high": 5.758658865171219
+    }
+  ],
+  "leakage_checks": [
+    {
+      "held_out_interval": "AUG2024_DEMO_INTERVAL",
+      "train_intervals": [
+        "MAR2025_CIR_HSS_INTERVAL",
+        "OCT2024_ICME_INTERVAL",
+        "SEP2024_QUIET_INTERVAL"
+      ],
+      "test_intervals": [
+        "AUG2024_DEMO_INTERVAL"
+      ],
+      "interval_leakage": false
+    },
+    {
+      "held_out_interval": "MAR2025_CIR_HSS_INTERVAL",
+      "train_intervals": [
+        "AUG2024_DEMO_INTERVAL",
+        "OCT2024_ICME_INTERVAL",
+        "SEP2024_QUIET_INTERVAL"
+      ],
+      "test_intervals": [
+        "MAR2025_CIR_HSS_INTERVAL"
+      ],
+      "interval_leakage": false
+    },
+    {
+      "held_out_interval": "OCT2024_ICME_INTERVAL",
+      "train_intervals": [
+        "AUG2024_DEMO_INTERVAL",
+        "MAR2025_CIR_HSS_INTERVAL",
+        "SEP2024_QUIET_INTERVAL"
+      ],
+      "test_intervals": [
+        "OCT2024_ICME_INTERVAL"
+      ],
+      "interval_leakage": false
+    },
+    {
+      "held_out_interval": "SEP2024_QUIET_INTERVAL",
+      "train_intervals": [
+        "AUG2024_DEMO_INTERVAL",
+        "MAR2025_CIR_HSS_INTERVAL",
+        "OCT2024_ICME_INTERVAL"
+      ],
+      "test_intervals": [
+        "SEP2024_QUIET_INTERVAL"
+      ],
+      "interval_leakage": false
+    }
+  ],
+  "model_artifacts": {
+    "Logistic Regression": "outputs/sensitivity/paper_reported_shock_arxiv_2507_17523/phase6/models/logistic_regression.joblib",
+    "Random Forest": "outputs/sensitivity/paper_reported_shock_arxiv_2507_17523/phase6/models/random_forest.joblib",
+    "Gradient Boosting": "outputs/sensitivity/paper_reported_shock_arxiv_2507_17523/phase6/models/gradient_boosting.joblib"
+  },
+  "scientific_guardrails": [
+    "Independent source intervals, not individual minutes, are held out for evaluation.",
+    "Feature availability filtering, imputation, scaling, class balancing, and model fitting are learned only from each training fold.",
+    "Only Phase 4 features explicitly marked as not using ground-truth labels are admitted to the model matrix.",
+    "The same probability threshold and temporal persistence rule are applied to all three models for a transparent baseline comparison.",
+    "November orientation-control rows remain excluded because required Aditya-L1 modalities are incomplete.",
+    "The current four ready independent intervals are too few for confirmatory model-selection claims; Phase 6 results are exploratory.",
+    "Saved full-data models are convenience artifacts, not deployment-ready or independently validated models.",
+    "Detection timing is reported as detection delay/offset, not early warning.",
+    "PR-AUC/ROC-AUC are averaged only over held-out folds that contain both classes (pooling scores from different fold models is not meaningful); the number of scorable folds and the chance level are reported.",
+    "Alarm episodes separated by less than the merge gap are counted once; confidence intervals use a day-block bootstrap."
+  ],
+  "outputs": {
+    "predictions": "outputs/sensitivity/paper_reported_shock_arxiv_2507_17523/phase6/phase6_predictions.csv",
+    "fold_metrics": "outputs/sensitivity/paper_reported_shock_arxiv_2507_17523/phase6/phase6_fold_metrics.csv",
+    "summary_metrics": "outputs/sensitivity/paper_reported_shock_arxiv_2507_17523/phase6/phase6_summary_metrics.csv",
+    "detection_delays": "outputs/sensitivity/paper_reported_shock_arxiv_2507_17523/phase6/phase6_detection_delays.csv",
+    "feature_importance": "outputs/sensitivity/paper_reported_shock_arxiv_2507_17523/phase6/phase6_feature_importance.csv",
+    "feature_selection": "outputs/sensitivity/paper_reported_shock_arxiv_2507_17523/phase6/phase6_feature_selection.csv",
+    "feature_list": "outputs/sensitivity/paper_reported_shock_arxiv_2507_17523/phase6/phase6_feature_list.csv",
+    "report": "outputs/sensitivity/paper_reported_shock_arxiv_2507_17523/phase6/phase6_report.json"
+  }
+}

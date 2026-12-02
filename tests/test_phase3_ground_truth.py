@@ -32,9 +32,9 @@ def test_phase3_builder_consumes_complete_phase2_registry(tmp_path):
 def test_phase3_expected_multi_event_label_counts():
     counts = pd.read_csv(OUT / "phase3_label_counts.csv").set_index("research_label")["n"].to_dict()
     assert counts == {
-        "QUIET": 2030,
+        "QUIET": 2000,
         "SHOCK": 1,
-        "SHEATH": 1389,
+        "SHEATH": 1419,
         "ICME/EJECTA": 3600,
         "COMPLEX_ICME": 2520,
         "POST-ICME": 2880,
@@ -46,9 +46,9 @@ def test_phase3_expected_multi_event_label_counts():
 def test_august_substructure_and_october_uncertainty_are_preserved():
     data = pd.read_csv(OUT / "phase3_ground_truth_dataset.csv", parse_dates=["timestamp"], low_memory=False)
     august = data.loc[data["event_id"] == "AUG2024_COMPLEX_ICME_01"].set_index("timestamp")
-    assert august.loc[pd.Timestamp("2024-08-10 12:49:00"), "research_label"] == "QUIET"
-    assert august.loc[pd.Timestamp("2024-08-10 12:50:00"), "research_label"] == "SHOCK"
-    assert august.loc[pd.Timestamp("2024-08-10 12:51:00"), "research_label"] == "SHEATH"
+    assert august.loc[pd.Timestamp("2024-08-10 12:19:00"), "research_label"] == "QUIET"
+    assert august.loc[pd.Timestamp("2024-08-10 12:20:00"), "research_label"] == "SHOCK"
+    assert august.loc[pd.Timestamp("2024-08-10 12:21:00"), "research_label"] == "SHEATH"
     assert august.loc[pd.Timestamp("2024-08-11 12:00:00"), "research_label"] == "ICME/EJECTA"
 
     october = data.loc[data["event_id"] == "OCT2024_COMPLEX_ICME_01"]

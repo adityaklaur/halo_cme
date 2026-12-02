@@ -18,8 +18,9 @@ Use this checklist before submitting or presenting the prototype.
 
 - Main processed interval: `2024-08-09 00:00:00` to `2024-08-15 23:59:00`.
 - One-minute records: `10,080`.
-- Primary transition nearest configured shock: `2024-08-10 12:19:00`.
-- Offset from approximate `2024-08-10 12:50:00` shock reference: `-31 min`.
+- In-situ shock (IPShocks criteria, independent of the detector): `2024-08-10 12:20:00`.
+- Primary transition nearest the shock: `2024-08-10 12:19:00`.
+- Offset from the in-situ shock: `-1 min` (consistency check on shared measurements, not validated lead time). Offsets against Wind/OMNI, the bow-shock time and the paper time are in `pipeline_report.json` → `evaluation_against_each_reference_marker`.
 - Persistent transition episodes: `34`.
 - Detector states should include `NORMAL`, `WATCH`, `ALERT`, and `ICME CANDIDATE`.
 - Phase 2/3 registered records: `17,201`.

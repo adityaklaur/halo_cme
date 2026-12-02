@@ -1,0 +1,46 @@
+{
+  "oct2024": {
+    "records": 8640,
+    "start": "2024-10-09 00:00:00",
+    "end": "2024-10-14 23:59:00",
+    "expected_start": "2024-10-09 00:00:00",
+    "expected_end": "2024-10-14 23:59:00",
+    "continuous_minute_index": true,
+    "duplicate_timestamps": 0,
+    "fully_valid_records": 6679,
+    "fully_valid_fraction": 0.7730324074074074
+  },
+  "mar2025": {
+    "records": 7200,
+    "start": "2025-03-07 00:00:00",
+    "end": "2025-03-11 23:59:00",
+    "expected_start": "2025-03-07 00:00:00",
+    "expected_end": "2025-03-11 23:59:00",
+    "continuous_minute_index": true,
+    "duplicate_timestamps": 0,
+    "fully_valid_records": 5722,
+    "fully_valid_fraction": 0.7947222222222222
+  },
+  "sep2024": {
+    "records": 7200,
+    "start": "2024-09-22 00:00:00",
+    "end": "2024-09-26 23:59:00",
+    "expected_start": "2024-09-22 00:00:00",
+    "expected_end": "2024-09-26 23:59:00",
+    "continuous_minute_index": true,
+    "duplicate_timestamps": 0,
+    "fully_valid_records": 5638,
+    "fully_valid_fraction": 0.7830555555555555
+  },
+  "nov2024": {
+    "records": 4320,
+    "start": "2024-11-24 00:00:00",
+    "end": "2024-11-26 23:59:00",
+    "expected_start": "2024-11-24 00:00:00",
+    "expected_end": "2024-11-26 23:59:00",
+    "continuous_minute_index": true,
+    "duplicate_timestamps": 0,
+    "fully_valid_records": 2868,
+    "fully_valid_fraction": 0.6638888888888889
+  }
+}

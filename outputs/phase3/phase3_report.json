@@ -37,8 +37,8 @@
       "ICME/EJECTA": 3600,
       "POST-ICME": 2880,
       "COMPLEX_ICME": 2520,
-      "QUIET": 2030,
-      "SHEATH": 1389,
+      "QUIET": 2000,
+      "SHEATH": 1419,
       "ORIENTATION-CONTROL": 461,
       "SHOCK": 1
     },

@@ -38,7 +38,7 @@ events:
     label_status: "PROVISIONAL"
     data_status: "COMPLETE"
     label_source: "https://arxiv.org/html/2507.17523v1"
-    notes: "Published shock marker 10 August 09:33 UTC; configured substructure boundaries remain provisional."
+    notes: "In-situ shock 10 August 12:20 UTC (IPShocks criteria; Wind/OMNI consistent); ICME 11 Aug 12:00 to 14 Aug 00:00 UT per arXiv:2507.17523. The paper's 09:33 UTC shock time is not supported by the data."
 
   - event_id: "AUG2024_POST_EVENT_CONTROL_01"
     title: "Post-ICME recovery control"

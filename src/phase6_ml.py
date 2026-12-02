@@ -11,14 +11,14 @@ import yaml
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import (
-    auc,
-    confusion_matrix,
-    precision_recall_curve,
-    precision_recall_fscore_support,
-    roc_auc_score,
-)
 from sklearn.pipeline import Pipeline
+
+from src.eval_metrics import (
+    DEFAULT_MERGE_GAP_MINUTES,
+    alarm_with_hysteresis,
+    metric_row,
+    summary_row,
+)
 from sklearn.preprocessing import StandardScaler
 
 
@@ -60,141 +60,6 @@ def _as_bool(series: pd.Series) -> pd.Series:
     if series.dtype == bool:
         return series.fillna(False)
     return series.astype(str).str.strip().str.lower().map({"true": True, "false": False}).fillna(False)
-
-
-def _safe_pr_auc(y: np.ndarray, score: np.ndarray) -> float:
-    valid = np.isfinite(score)
-    y = y[valid].astype(int)
-    score = score[valid].astype(float)
-    if len(y) == 0 or np.unique(y).size < 2:
-        return float("nan")
-    precision, recall, _ = precision_recall_curve(y, score)
-    order = np.argsort(recall)
-    return float(auc(recall[order], precision[order]))
-
-
-def _safe_roc_auc(y: np.ndarray, score: np.ndarray) -> float:
-    valid = np.isfinite(score)
-    y = y[valid].astype(int)
-    score = score[valid].astype(float)
-    if len(y) == 0 or np.unique(y).size < 2:
-        return float("nan")
-    return float(roc_auc_score(y, score))
-
-
-def _persist_predictions(frame: pd.DataFrame, raw: pd.Series, minutes: int) -> pd.Series:
-    if minutes <= 1:
-        return raw.fillna(False).astype(bool)
-    result = pd.Series(False, index=frame.index)
-    for _, index in frame.groupby("event_id", sort=False).groups.items():
-        flags = raw.loc[index].fillna(False).astype(bool).to_numpy()
-        run = 0
-        out = np.zeros(len(flags), dtype=bool)
-        for i, flag in enumerate(flags):
-            run = run + 1 if flag else 0
-            if run >= minutes:
-                out[i] = True
-        result.loc[index] = out
-    return result
-
-
-def _false_alarm_episodes(frame: pd.DataFrame) -> int:
-    total = 0
-    negatives = frame.loc[frame["target_binary"] == 0].copy()
-    for _, g in negatives.groupby("event_id", sort=False):
-        pred = g.sort_values("timestamp")["predicted_binary"].astype(bool).to_numpy()
-        if len(pred):
-            total += int(pred[0]) + int(np.sum(pred[1:] & ~pred[:-1]))
-    return total
-
-
-def _event_detection_rows(frame: pd.DataFrame, model: str, fold: str) -> list[dict]:
-    rows: list[dict] = []
-    for event_id, event in frame.groupby("event_id", sort=False):
-        event = event.sort_values("timestamp")
-        positive = event.loc[event["target_binary"] == 1]
-        if positive.empty:
-            continue
-        reference = positive["timestamp"].min()
-        first_event_time = event["timestamp"].min()
-        onset_is_internal = bool(reference > first_event_time)
-        detected = event.loc[event["predicted_binary"].astype(bool)]
-        detected_at = detected["timestamp"].min() if not detected.empty else pd.NaT
-        if onset_is_internal:
-            detected_after = event.loc[
-                (event["timestamp"] >= reference) & event["predicted_binary"].astype(bool)
-            ]
-            detected_for_delay = detected_after["timestamp"].min() if not detected_after.empty else pd.NaT
-        else:
-            detected_for_delay = pd.NaT
-        delay = (
-            (detected_for_delay - reference).total_seconds() / 60.0
-            if pd.notna(detected_for_delay)
-            else np.nan
-        )
-        rows.append(
-            {
-                "model": model,
-                "fold": fold,
-                "event_id": event_id,
-                "independent_interval_id": event["independent_interval_id"].iloc[0],
-                "reference_positive_onset": reference if onset_is_internal else pd.NaT,
-                "onset_reference_status": (
-                    "INTERNAL_LABELED_BOUNDARY" if onset_is_internal else "WINDOW_START_NOT_EXACT_ONSET"
-                ),
-                "detected_at": detected_at,
-                "detected": bool(pd.notna(detected_at)),
-                "detection_delay_minutes": delay,
-            }
-        )
-    return rows
-
-
-def _metrics(frame: pd.DataFrame, model: str, fold: str) -> tuple[dict, list[dict]]:
-    valid = frame["probability"].notna()
-    y = frame.loc[valid, "target_binary"].astype(int).to_numpy()
-    pred = frame.loc[valid, "predicted_binary"].astype(int).to_numpy()
-    score = frame.loc[valid, "probability"].to_numpy(float)
-    precision, recall, f1, _ = precision_recall_fscore_support(
-        y, pred, average="binary", zero_division=0
-    )
-    if len(y):
-        tn, fp, fn, tp = confusion_matrix(y, pred, labels=[0, 1]).ravel()
-    else:
-        tn = fp = fn = tp = 0
-    delays = _event_detection_rows(frame.loc[valid], model, fold)
-    positive_events = len(delays)
-    detected_events = sum(int(row["detected"]) for row in delays)
-    delay_values = [row["detection_delay_minutes"] for row in delays if np.isfinite(row["detection_delay_minutes"])]
-    false_episodes = _false_alarm_episodes(frame.loc[valid])
-    negative_minutes = int((frame.loc[valid, "target_binary"] == 0).sum())
-    negative_days = negative_minutes / 1440.0
-    return (
-        {
-            "model": model,
-            "fold": fold,
-            "records": int(valid.sum()),
-            "positive_minutes": int(y.sum()) if len(y) else 0,
-            "negative_minutes": int(len(y) - y.sum()) if len(y) else 0,
-            "tn": int(tn),
-            "fp": int(fp),
-            "fn": int(fn),
-            "tp": int(tp),
-            "precision": float(precision),
-            "recall": float(recall),
-            "f1": float(f1),
-            "pr_auc": _safe_pr_auc(y, score),
-            "roc_auc": _safe_roc_auc(y, score),
-            "false_alarm_episodes": int(false_episodes),
-            "false_alarms_per_day": false_episodes / negative_days if negative_days > 0 else np.nan,
-            "positive_events": int(positive_events),
-            "detected_events": int(detected_events),
-            "detection_rate": detected_events / positive_events if positive_events else np.nan,
-            "median_detection_delay_minutes": float(np.median(delay_values)) if delay_values else np.nan,
-            "missed_events": int(positive_events - detected_events),
-        },
-        delays,
-    )
 
 
 def _make_pipeline(model_name: str, spec: dict, random_state: int) -> Pipeline:
@@ -305,6 +170,9 @@ def build_phase6_ml(
     minimum_fraction = float(config.get("minimum_training_feature_fraction", 0.50))
     threshold = float(config.get("prediction_threshold", 0.50))
     persistence = int(config.get("persistence_minutes", 3))
+    release = float(config.get("release_probability", threshold))
+    merge_gap = int(config.get("alarm_merge_gap_minutes", DEFAULT_MERGE_GAP_MINUTES))
+    n_boot = int(config.get("bootstrap_resamples", 500))
     random_state = int(config.get("random_state", 42))
     models: dict[str, dict] = config.get("models") or {}
     expected_models = {"Logistic Regression", "Random Forest", "Gradient Boosting"}
@@ -372,12 +240,14 @@ def build_phase6_ml(
             pred_frame["fold"] = held_out
             pred_frame["probability"] = probability
             pred_frame["threshold"] = threshold
+            pred_frame["release_threshold"] = release
             raw = pd.Series(probability >= threshold, index=pred_frame.index)
+            hold = pd.Series(probability >= release, index=pred_frame.index)
             pred_frame["raw_predicted_binary"] = raw.to_numpy(bool)
-            pred_frame["predicted_binary"] = _persist_predictions(pred_frame, raw, persistence).to_numpy(bool)
+            pred_frame["predicted_binary"] = alarm_with_hysteresis(pred_frame, raw, hold, persistence).to_numpy(bool)
             predictions.append(pred_frame)
 
-            metric, delays = _metrics(pred_frame, model_name, held_out)
+            metric, delays = metric_row(pred_frame, "model", model_name, held_out, "probability", merge_gap)
             metric["selected_features"] = len(selected)
             metric["train_rows"] = int(len(train))
             metric["train_positive_rows"] = int(y_train.sum())
@@ -392,11 +262,10 @@ def build_phase6_ml(
     selection_table = pd.DataFrame(selection_rows)
     importance_table = pd.DataFrame(importance_rows)
 
-    summary_rows: list[dict] = []
-    for model_name, model_frame in prediction_table.groupby("model", sort=False):
-        metric, _ = _metrics(model_frame, model_name, "ALL_EVENTWISE_FOLDS")
-        summary_rows.append(metric)
-    summary = pd.DataFrame(summary_rows)
+    summary = pd.DataFrame([
+        summary_row(model_frame, fold_metric_table, "model", model_name, "probability", merge_gap, n_boot)
+        for model_name, model_frame in prediction_table.groupby("model", sort=False)
+    ])
     primary_metric = str(config.get("primary_metric", "pr_auc"))
     if primary_metric not in summary.columns:
         raise ValueError(f"Unknown Phase 6 primary metric: {primary_metric}")
@@ -448,7 +317,10 @@ def build_phase6_ml(
         "candidate_feature_count": len(features),
         "final_selected_feature_count": len(final_selected),
         "prediction_threshold": threshold,
+        "release_probability": release,
         "persistence_minutes": persistence,
+        "alarm_merge_gap_minutes": merge_gap,
+        "bootstrap_resamples": n_boot,
         "primary_metric": primary_metric,
         "model_ranking": ranking,
         "summary_metrics": summary.replace({np.nan: None}).to_dict(orient="records"),
@@ -463,6 +335,8 @@ def build_phase6_ml(
             "The current four ready independent intervals are too few for confirmatory model-selection claims; Phase 6 results are exploratory.",
             "Saved full-data models are convenience artifacts, not deployment-ready or independently validated models.",
             "Detection timing is reported as detection delay/offset, not early warning.",
+            "PR-AUC/ROC-AUC are averaged only over held-out folds that contain both classes (pooling scores from different fold models is not meaningful); the number of scorable folds and the chance level are reported.",
+            "Alarm episodes separated by less than the merge gap are counted once; confidence intervals use a day-block bootstrap.",
         ],
         "outputs": {
             key: _display_path(root, value)

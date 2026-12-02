@@ -1,0 +1,48 @@
+{
+  "event": "AUG2024_COMPLEX_ICME_01",
+  "identified": {
+    "shock_time": "2024-08-10 12:20:00",
+    "qualifying_run": [
+      "2024-08-10 12:12:00",
+      "2024-08-10 12:21:00"
+    ],
+    "b_ratio": 1.8986176272125557,
+    "n_ratio": 0.9701441219458582,
+    "t_ratio": 1.9858971137492158,
+    "dv_km_s": 54.345335760103865,
+    "density_criterion_met": false,
+    "criteria": {
+      "b_ratio": 1.2,
+      "n_ratio": 1.2,
+      "t_ratio": 0.6666666666666666,
+      "dv_km_s": 20.0
+    },
+    "window_minutes": 8,
+    "require_density": false,
+    "search_interval": [
+      "2024-08-09 00:00",
+      "2024-08-15 23:59"
+    ],
+    "method": "IPShocks jump criteria (Kilpua et al. 2015) on Aditya-L1 MAG + SWIS one-minute data"
+  },
+  "window_robustness": {
+    "window_8_min": "2024-08-10 12:20:00",
+    "window_10_min": "2024-08-10 12:20:00",
+    "window_15_min": "2024-08-10 12:22:00"
+  },
+  "with_density_criterion_required": null,
+  "configured_shock_time": "2024-08-10 12:20:00",
+  "configured_matches_identification": true,
+  "external_references": {
+    "in_situ_aditya_l1_shock": "2024-08-10T12:20:00",
+    "wind_l1_shock_via_omni_timeshift": "2024-08-10T12:00:00",
+    "omni_bow_shock_nose": "2024-08-10T12:48:00",
+    "legacy_internal_benchmark": "2024-08-10T12:50:00",
+    "paper_reported_shock_arxiv_2507_17523": "2024-08-10T09:33:00"
+  },
+  "notes": [
+    "SWIS one-minute proton density is noisy for this event, so the density ratio is reported but not required.",
+    "NASA OMNI_HRO_1MIN (source spacecraft Wind, ID 51) places the shock at the bow-shock nose at 12:48 UTC with a ~48 min time shift, i.e. ~12:00 UTC at Wind near L1.",
+    "arXiv:2507.17523 reports 09:33 UTC; no discontinuity is present at that time in Aditya-L1 or OMNI data."
+  ]
+}

@@ -1,12 +1,10 @@
 from __future__ import annotations
 
 from pathlib import Path
+import hmac
 import json
-import shutil
-import subprocess
-import sys
+import os
 import time
-import re
 
 import numpy as np
 import pandas as pd
@@ -15,6 +13,20 @@ from plotly.subplots import make_subplots
 import streamlit as st
 import yaml
 
+from src.app_services import (
+    run_rebuild,
+    run_uploaded_swis_only_build,
+    run_phase3_build,
+    run_phase4_build,
+    run_phase5_build,
+    run_phase6_build,
+    run_phases2_to6_build,
+    process_output,
+    save_uploaded_raw_files,
+    available_swis_only_pairs,
+    clear_uploaded_raw_files,
+    full_rebuild_coverage,
+)
 from src.dashboard_utils import fingerprint_figure, overview_figure
 
 
@@ -25,7 +37,40 @@ PHASE3 = ROOT / "outputs" / "phase3"
 PHASE4 = ROOT / "outputs" / "phase4"
 PHASE5 = ROOT / "outputs" / "phase5"
 PHASE6 = ROOT / "outputs" / "phase6"
-ENABLE_DATA_MANAGER = False
+
+
+def _secret(name: str) -> str | None:
+    try:
+        value = st.secrets.get(name)
+    except Exception:  # no secrets.toml present
+        return None
+    return str(value) if value else None
+
+
+def admin_controls_enabled() -> bool:
+    """Whether upload / delete / rebuild controls are available.
+
+    * ``TOPOCROSS_ADMIN=1`` / ``0`` forces the choice.
+    * If an ``admin_password`` Streamlit secret is set, the controls unlock after
+      entering it in the sidebar.
+    * Otherwise they are on for local runs and off on Streamlit Community Cloud
+      (where the repository is mounted under /mount/src), so public visitors
+      cannot start heavy rebuilds or modify files on the server.
+    """
+    forced = os.environ.get("TOPOCROSS_ADMIN")
+    if forced is not None:
+        return forced.strip().lower() in {"1", "true", "yes", "on"}
+    password = _secret("admin_password")
+    if password:
+        if st.session_state.get("topocross_admin_ok"):
+            return True
+        with st.sidebar:
+            attempt = st.text_input("Admin password", type="password", key="topocross_admin_pw")
+        if attempt and hmac.compare_digest(attempt, password):
+            st.session_state["topocross_admin_ok"] = True
+            return True
+        return False
+    return not str(ROOT).startswith("/mount/src")
 
 
 REPLAY_DATASETS = {
@@ -73,6 +118,8 @@ REPLAY_DATASETS = {
 
 
 st.set_page_config(page_title="TopoCross-SWIS - Phases 2 to 6", layout="wide")
+ADMIN = admin_controls_enabled()
+ENABLE_DATA_MANAGER = ADMIN
 
 
 @st.cache_data(show_spinner=False)
@@ -294,129 +341,6 @@ def fmt_metric(value, pattern: str) -> str:
     return format(float(value), pattern) if pd.notna(value) else "NA"
 
 
-def run_rebuild():
-    return run_script_with_terminal_logs(ROOT / "scripts" / "rebuild_processed.py")
-
-
-def run_uploaded_swis_only_build():
-    selected = st.session_state.get("selected_swis_only_pairs", [])
-    extra_args = ["--pairs", ",".join(selected)] if selected else []
-    return run_script_with_terminal_logs(ROOT / "scripts" / "build_uploaded_swis_only.py", extra_args)
-
-
-def run_phase2_build():
-    return run_script_with_terminal_logs(ROOT / "scripts" / "build_phases2_and3.py")
-
-
-def run_phase3_build():
-    return run_script_with_terminal_logs(ROOT / "scripts" / "phase3_ground_truth.py")
-
-
-def run_phase4_build():
-    return run_script_with_terminal_logs(ROOT / "scripts" / "build_phase4_features.py")
-
-
-def run_phase5_build():
-    return run_script_with_terminal_logs(ROOT / "scripts" / "run_phase5_experiment.py")
-
-
-def run_phase6_build():
-    return run_script_with_terminal_logs(ROOT / "scripts" / "run_phase6_ml.py")
-
-
-def run_phases2_to6_build():
-    return run_script_with_terminal_logs(ROOT / "scripts" / "build_phases2_to6.py")
-
-
-def run_script_with_terminal_logs(script_path: Path, extra_args: list[str] | None = None) -> subprocess.CompletedProcess:
-    command = [sys.executable, str(script_path), *(extra_args or [])]
-    print(f"[TopoCross] Starting: {' '.join(command)}", flush=True)
-    process = subprocess.Popen(
-        command,
-        cwd=ROOT,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        bufsize=1,
-    )
-    lines = []
-    assert process.stdout is not None
-    for line in process.stdout:
-        print(line, end="", flush=True)
-        lines.append(line)
-    return_code = process.wait()
-    print(f"[TopoCross] Finished with exit code {return_code}", flush=True)
-    return subprocess.CompletedProcess(command, return_code, stdout="".join(lines), stderr="")
-
-
-def process_output(result: subprocess.CompletedProcess) -> str:
-    output = ((result.stdout or "") + "\n" + (result.stderr or "")).strip()
-    return output or "Full logs were streamed to the terminal running Streamlit."
-
-
-def save_uploaded_raw_files(files, destination: Path) -> list[Path]:
-    destination.mkdir(parents=True, exist_ok=True)
-    saved = []
-    for uploaded in files or []:
-        safe_name = Path(uploaded.name).name
-        target = destination / safe_name
-        target.write_bytes(uploaded.getbuffer())
-        saved.append(target)
-    return saved
-
-
-def available_swis_only_pairs() -> list[str]:
-    pattern = re.compile(r"_(20\d{6})_.*_(V\d+)\.cdf$")
-    pairs_by_kind = []
-    for kind in ["th1", "th2"]:
-        folder = ROOT / "data" / "raw" / kind
-        pairs = set()
-        if folder.exists():
-            for path in folder.glob("*.cdf"):
-                match = pattern.search(path.name)
-                if match:
-                    pairs.add(f"{match.group(1)}_{match.group(2)}")
-        pairs_by_kind.append(pairs)
-    return sorted(set.intersection(*pairs_by_kind)) if pairs_by_kind else []
-
-
-def clear_uploaded_raw_files() -> None:
-    raw = ROOT / "data" / "raw"
-    for child in ["th1", "th2", "blk", "mag"]:
-        folder = raw / child
-        if folder.exists():
-            shutil.rmtree(folder)
-        folder.mkdir(parents=True, exist_ok=True)
-
-
-def full_rebuild_coverage() -> tuple[pd.DataFrame, bool]:
-    cfg = yaml.safe_load((ROOT / "config" / "prototype.yaml").read_text())
-    version = cfg["swis"]["version"]
-    start = pd.Timestamp(cfg["processing"]["start_date"])
-    end = pd.Timestamp(cfg["processing"]["end_date"])
-    dates = [d.strftime("%Y%m%d") for d in pd.date_range(start, end, freq="D")]
-    specs = {
-        "TH1": [(ROOT / "data" / "raw" / "th1", lambda d: f"*{d}*{version}.cdf"), (ROOT / "tha1", lambda d: f"*{d}*{version}.cdf")],
-        "TH2": [(ROOT / "data" / "raw" / "th2", lambda d: f"*{d}*{version}.cdf"), (ROOT / "tha2", lambda d: f"*{d}*{version}.cdf")],
-        "BLK": [(ROOT / "data" / "raw" / "blk", lambda d: f"*{d}*{version}.cdf"), (ROOT / "swis_BLK", lambda d: f"*{d}*{version}.cdf")],
-        "MAG L2": [(ROOT / "data" / "raw" / "mag", lambda d: f"L2_AL1_MAG_{d}_V00.nc"), (ROOT / "mag_2026Aug23T210145602", lambda d: f"L2_AL1_MAG_{d}_V00.nc")],
-    }
-    rows = []
-    all_present = True
-    for date in dates:
-        row = {"date": date}
-        for label, locations in specs.items():
-            found = False
-            for folder, pattern in locations:
-                if folder.exists() and list(folder.glob(pattern(date))):
-                    found = True
-                    break
-            row[label] = "OK" if found else "MISSING"
-            all_present = all_present and found
-        rows.append(row)
-    return pd.DataFrame(rows), all_present
-
-
 def event_lines(fig, boundaries, rows):
     for _, boundary in boundaries.iterrows():
         time = pd.Timestamp(boundary["boundary_time_utc"])
@@ -566,7 +490,7 @@ try:
 except FileNotFoundError:
     st.warning("Processed outputs are not built yet.")
     st.code("python3 scripts/rebuild_processed.py\nstreamlit run app.py", language="bash")
-    if st.button("Build processed data now"):
+    if ADMIN and st.button("Build processed data now"):
         with st.spinner("Building from local raw CDF/NetCDF files..."):
             result = run_rebuild()
         if result.returncode == 0:
@@ -599,8 +523,9 @@ selected_events = replay_event_rows(phase2_catalog, df)
 
 if selected_replay_meta["detector_available"]:
     st.warning(
-        "Scientific-status note: the configured August shock reference is approximate. "
-        "The detector does not use event labels as inputs; timing offsets are exploratory until the boundary is reconciled."
+        "Scientific-status note: the August shock reference (12:20 UTC) is identified in the Aditya-L1 data with "
+        "independent IPShocks jump criteria and is consistent with NASA OMNI/Wind. The detector shares the same "
+        "measurements, so close agreement is consistency, not independent validation of lead time."
     )
 else:
     source_gaps = []
@@ -916,7 +841,7 @@ with tab3:
         file_name="phase2_manifest.json",
         mime="application/json",
     )
-    if st.button("Rebuild Phases 2 to 6"):
+    if ADMIN and st.button("Rebuild Phases 2 to 6"):
         with st.spinner("Rebuilding the event registry, labels, features, ablation, and baseline ML outputs..."):
             result = run_phases2_to6_build()
         load_all.clear()
@@ -1028,7 +953,7 @@ with tab4:
             file_name=filename,
             mime=mime,
         )
-    if st.button("Rebuild Phase 3 ground truth"):
+    if ADMIN and st.button("Rebuild Phase 3 ground truth"):
         with st.spinner("Applying Phase 3 policies to the Phase 2 multi-event registry..."):
             result = run_phase3_build()
         load_all.clear()
@@ -1065,7 +990,7 @@ with tab5:
     d2.download_button("Feature dictionary CSV", data=(PHASE4 / "phase4_feature_dictionary.csv").read_bytes(), file_name="phase4_feature_dictionary.csv", mime="text/csv")
     d3.download_button("Event summary CSV", data=(PHASE4 / "phase4_event_summary.csv").read_bytes(), file_name="phase4_event_summary.csv", mime="text/csv")
     d4.download_button("Phase 4 report", data=(PHASE4 / "phase4_report.json").read_bytes(), file_name="phase4_report.json", mime="application/json")
-    if st.button("Rebuild Phase 4 features"):
+    if ADMIN and st.button("Rebuild Phase 4 features"):
         with st.spinner("Computing conventional, OPDI, rolling, compression, and spectral-shape features..."):
             result = run_phase4_build()
         load_all.clear()
@@ -1107,7 +1032,7 @@ with tab6:
     p2.download_button("Fold metrics CSV", data=(PHASE5 / "phase5_fold_metrics.csv").read_bytes(), file_name="phase5_fold_metrics.csv", mime="text/csv")
     p3.download_button("Predictions CSV", data=(PHASE5 / "phase5_predictions.csv").read_bytes(), file_name="phase5_predictions.csv", mime="text/csv")
     p4.download_button("Phase 5 report", data=(PHASE5 / "phase5_report.json").read_bytes(), file_name="phase5_report.json", mime="application/json")
-    if st.button("Re-run Phase 5 ablation"):
+    if ADMIN and st.button("Re-run Phase 5 ablation"):
         with st.spinner("Running event-wise Conventional vs OPDI vs Combined ablation..."):
             result = run_phase5_build()
         load_all.clear()
@@ -1158,7 +1083,7 @@ with tab7:
     q2.download_button("Fold metrics CSV", data=(PHASE6 / "phase6_fold_metrics.csv").read_bytes(), file_name="phase6_fold_metrics.csv", mime="text/csv")
     q3.download_button("Predictions CSV", data=(PHASE6 / "phase6_predictions.csv").read_bytes(), file_name="phase6_predictions.csv", mime="text/csv")
     q4.download_button("Phase 6 report", data=(PHASE6 / "phase6_report.json").read_bytes(), file_name="phase6_report.json", mime="application/json")
-    if st.button("Re-run Phase 6 baseline ML"):
+    if ADMIN and st.button("Re-run Phase 6 baseline ML"):
         with st.spinner("Training and evaluating the three baseline models event-wise..."):
             result = run_phase6_build()
         load_all.clear()
@@ -1179,16 +1104,31 @@ with tab8:
     nearest = aug_report["evaluation_against_configured_reference"]["nearest_change_to_reference_shock"]
     offset = aug_report["evaluation_against_configured_reference"]["nearest_change_offset_minutes"]
     a, b, c = st.columns(3)
-    a.metric("Legacy approx. benchmark", str(shock_ref))
+    a.metric("In-situ shock (IPShocks criteria)", str(shock_ref))
     b.metric("Nearest automatic transition", str(nearest))
     c.metric("Offset", f"{offset:+.0f} min" if offset is not None else "NA")
-    st.caption("This offset is relative to the legacy approximate internal benchmark. It must not be reported as validated early-warning lead time.")
+    st.caption(
+        "The shock minute is identified from the same Aditya-L1 measurements with external jump criteria, so this offset "
+        "shows consistency, not validated early-warning lead time. Offsets against every reference are listed below."
+    )
     markers = aug_report.get("configured_ground_truth", {}).get("reference_markers", {})
+    per_reference = aug_report.get("evaluation_against_each_reference_marker", {})
     if markers:
         st.markdown("#### Reference markers")
-        marker_rows = [{"reference": name.replace("_", " "), "time_utc": value} for name, value in markers.items()]
-        marker_rows.append({"reference": "TopoCross detected transition", "time_utc": str(nearest)})
+        marker_rows = []
+        for name, value in markers.items():
+            evaluation = per_reference.get(name, {})
+            marker_rows.append({
+                "reference": name.replace("_", " "),
+                "time_utc": value,
+                "nearest transition offset (min)": evaluation.get("nearest_change_offset_minutes"),
+            })
+        marker_rows.append({"reference": "TopoCross detected transition", "time_utc": str(nearest), "nearest transition offset (min)": None})
         st.dataframe(pd.DataFrame(marker_rows), width="stretch", hide_index=True)
+        sensitivity_file = ROOT / "outputs" / "sensitivity" / "label_sensitivity_summary.csv"
+        if sensitivity_file.exists():
+            st.markdown("#### Label sensitivity (Phase 5/6 re-run for each shock reference)")
+            st.dataframe(pd.read_csv(sensitivity_file), width="stretch", hide_index=True)
     st.markdown("#### Exploratory OPDI separation by event phase")
     js = tests[tests.metric == "js_opdi"].copy()
     show = js[
@@ -1333,7 +1273,7 @@ if ENABLE_DATA_MANAGER and tab10 is not None:
                 st.warning("No matching TH1/TH2 date-version pairs selected.")
                 st.stop()
             with st.spinner("Building SWIS-only OPDI dataset from uploaded TH1/TH2 files..."):
-                result = run_uploaded_swis_only_build()
+                result = run_uploaded_swis_only_build(st.session_state.get("selected_swis_only_pairs", []))
             if result.returncode == 0:
                 st.success("SWIS-only build complete.")
                 st.code(process_output(result), language="text")

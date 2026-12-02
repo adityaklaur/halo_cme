@@ -13,20 +13,37 @@ processing:
 event:
   baseline_start: "2024-08-09 00:00:00"
   baseline_end: "2024-08-10 08:30:00"
-  shock_time: "2024-08-10T12:50:00"
-  shock_reference_is_approximate: true
+  # Shock arrival at Aditya-L1, identified independently of the detector with
+  # the IPShocks jump criteria (src/shock_id.py; scripts/identify_shock.py):
+  # B ratio 1.9, T ratio 2.0, dV +54 km/s over 8-minute up/downstream medians.
+  # Cross-check: NASA OMNI (source spacecraft Wind, ID 51) shows the shock at
+  # the bow-shock nose at 12:48 UTC with a ~48 min time shift, i.e. Wind saw it
+  # at L1 at ~12:00 UTC.
+  shock_time: "2024-08-10T12:20:00"
+  shock_reference_is_approximate: false
+  shock_reference_source: "In-situ Aditya-L1 MAG+SWIS, IPShocks criteria (Kilpua et al. 2015); cross-checked with NASA OMNI/Wind"
+  # arXiv:2507.17523 Sec. 3.2: "Clear ICME signatures were detected between
+  # 11 August 2024 12:00 UT and 14 August 2024 00:00 UT".
   sheath_end_icme_start: "2024-08-11T12:00:00"
   icme_end: "2024-08-14T00:00:00"
-  ground_truth_note: "12:50 UTC is a legacy approximate internal benchmark; do not report detector offset as validated lead time."
+  ground_truth_note: "Shock from in-situ jump criteria (not from the detector). arXiv:2507.17523 reports 09:33 UTC, but neither the Aditya-L1 data in this package nor NASA OMNI/Wind show a discontinuity then; 12:50 is the OMNI bow-shock-nose time, ~30 min after arrival at L1."
   reference_markers:
-    aspex_swis_reported_shock: "2024-08-10T09:33:00"
-    nasa_ccmc_combined_front: "2024-08-10T11:55:00"
+    in_situ_aditya_l1_shock: "2024-08-10T12:20:00"
+    wind_l1_shock_via_omni_timeshift: "2024-08-10T12:00:00"
+    omni_bow_shock_nose: "2024-08-10T12:48:00"
     legacy_internal_benchmark: "2024-08-10T12:50:00"
+    paper_reported_shock_arxiv_2507_17523: "2024-08-10T09:33:00"
 
 detector:
-  watch_threshold_combined: 2.8122751666908123
+  # Thresholds are calibrated from the quiet baseline window above on every
+  # run (no event labels are used). Set calibration: fixed to use frozen
+  # constants instead (legacy behaviour).
+  calibration: baseline
+  watch_quantile: 0.95
   sustained_conventional_threshold: 3.0
   conventional_plasma_weight: 0.925
+  # A priori design choice (sum of weighted robust step z-scores); it is not
+  # tuned against the event reference times.
   transition_threshold: 8.0
   transition_lag_minutes: 4
   transition_min_run_minutes: 2
@@ -38,24 +55,3 @@ detector:
     proton_thermal: 0.15
     proton_density: 0.10
     js_opdi: 0.15
-  transition_step_baseline:
-    bmag_gse:
-      median_step: 0.14208507537841797
-      scale_step: 0.14665011348724363
-      weight: 0.35
-    proton_bulk_speed:
-      median_step: 5.942427385368035
-      scale_step: 5.538786825610111
-      weight: 0.25
-    proton_thermal:
-      median_step: 1.546027328047149
-      scale_step: 1.780992579041263
-      weight: 0.15
-    proton_density:
-      median_step: 0.6092925730448902
-      scale_step: 0.6202940001472337
-      weight: 0.10
-    js_opdi:
-      median_step: 0.004768596668734391
-      scale_step: 0.005200480317682181
-      weight: 0.15

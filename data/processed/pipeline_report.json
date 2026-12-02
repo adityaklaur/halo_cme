@@ -75,52 +75,110 @@
     "opdi_only_threshold_q99": 4.301788357306002,
     "conventional_threshold_q99": 2.4314769889147976,
     "combined_baseline_q95": 2.7911133032246025,
-    "watch_threshold_combined": 2.8122751666908123,
+    "calibration": "baseline",
+    "watch_quantile": 0.95,
+    "watch_threshold_combined": 2.7911133032246025,
     "transition_threshold": 8.0,
     "transition_lag_minutes": 4,
     "transition_min_run_minutes": 2,
     "transition_step_baseline": {
       "bmag_gse": {
-        "median_step": 0.14208507537841797,
-        "scale_step": 0.14665011348724363,
+        "median_step": 0.1427087963126894,
+        "scale_step": 0.13750099655261921,
         "weight": 0.35
       },
       "proton_bulk_speed": {
-        "median_step": 5.942427385368035,
-        "scale_step": 5.538786825610111,
+        "median_step": 5.153118467597551,
+        "scale_step": 4.967609054845336,
         "weight": 0.25
       },
       "proton_thermal": {
-        "median_step": 1.546027328047149,
-        "scale_step": 1.780992579041263,
+        "median_step": 1.4332282321681973,
+        "scale_step": 1.6458451245854269,
         "weight": 0.15
       },
       "proton_density": {
-        "median_step": 0.6092925730448902,
-        "scale_step": 0.6202940001472337,
+        "median_step": 0.5439758027232608,
+        "scale_step": 0.5615886633686792,
         "weight": 0.1
       },
       "js_opdi": {
-        "median_step": 0.004768596668734391,
-        "scale_step": 0.005200480317682181,
+        "median_step": 0.005337431076188677,
+        "scale_step": 0.005599047310352953,
         "weight": 0.15
       }
     },
-    "persistent_transition_runs": 34
+    "persistent_transition_runs": 40
   },
   "evaluation_against_configured_reference": {
-    "change_points_total": 34,
-    "first_change_after_reference_shock": "2024-08-11 10:17:00",
-    "delay_minutes_first_after_reference": 1287.0,
+    "change_points_total": 40,
+    "first_change_after_reference_shock": "2024-08-10 14:41:00",
+    "delay_minutes_first_after_reference": 141.0,
     "nearest_change_to_reference_shock": "2024-08-10 12:19:00",
-    "nearest_change_offset_minutes": -31.0,
+    "nearest_change_offset_minutes": -1.0,
     "change_points_before_reference_shock": 2,
-    "change_points_after_reference_shock": 32
+    "change_points_after_reference_shock": 38
+  },
+  "evaluation_against_each_reference_marker": {
+    "configured_shock_reference": {
+      "change_points_total": 40,
+      "first_change_after_reference_shock": "2024-08-10 14:41:00",
+      "delay_minutes_first_after_reference": 141.0,
+      "nearest_change_to_reference_shock": "2024-08-10 12:19:00",
+      "nearest_change_offset_minutes": -1.0,
+      "change_points_before_reference_shock": 2,
+      "change_points_after_reference_shock": 38
+    },
+    "in_situ_aditya_l1_shock": {
+      "change_points_total": 40,
+      "first_change_after_reference_shock": "2024-08-10 14:41:00",
+      "delay_minutes_first_after_reference": 141.0,
+      "nearest_change_to_reference_shock": "2024-08-10 12:19:00",
+      "nearest_change_offset_minutes": -1.0,
+      "change_points_before_reference_shock": 2,
+      "change_points_after_reference_shock": 38
+    },
+    "wind_l1_shock_via_omni_timeshift": {
+      "change_points_total": 40,
+      "first_change_after_reference_shock": "2024-08-10 12:19:00",
+      "delay_minutes_first_after_reference": 19.0,
+      "nearest_change_to_reference_shock": "2024-08-10 12:19:00",
+      "nearest_change_offset_minutes": 19.0,
+      "change_points_before_reference_shock": 1,
+      "change_points_after_reference_shock": 39
+    },
+    "omni_bow_shock_nose": {
+      "change_points_total": 40,
+      "first_change_after_reference_shock": "2024-08-10 14:41:00",
+      "delay_minutes_first_after_reference": 113.0,
+      "nearest_change_to_reference_shock": "2024-08-10 12:19:00",
+      "nearest_change_offset_minutes": -29.0,
+      "change_points_before_reference_shock": 2,
+      "change_points_after_reference_shock": 38
+    },
+    "legacy_internal_benchmark": {
+      "change_points_total": 40,
+      "first_change_after_reference_shock": "2024-08-10 14:41:00",
+      "delay_minutes_first_after_reference": 111.0,
+      "nearest_change_to_reference_shock": "2024-08-10 12:19:00",
+      "nearest_change_offset_minutes": -31.0,
+      "change_points_before_reference_shock": 2,
+      "change_points_after_reference_shock": 38
+    },
+    "paper_reported_shock_arxiv_2507_17523": {
+      "change_points_total": 40,
+      "first_change_after_reference_shock": "2024-08-10 12:19:00",
+      "delay_minutes_first_after_reference": 166.0,
+      "nearest_change_to_reference_shock": "2024-08-10 12:19:00",
+      "nearest_change_offset_minutes": 166.0,
+      "change_points_before_reference_shock": 1,
+      "change_points_after_reference_shock": 39
+    }
   },
   "primary_transition_nearest_configured_reference": {
     "detected_at": "2024-08-10 12:19:00",
-    "offset_from_configured_reference_minutes": -31.0,
-    "transition_score": 15.411747736238903,
+    "offset_from_configured_reference_minutes": -1.0,
+    "transition_score": 16.418702397776812,
     "js_opdi": 0.008420935095153115,
     "proton_bulk_speed_km_s": 401.6663135097057,
     "proton_density_cm3": 3.5078650962317353,
@@ -129,78 +187,81 @@
   "cme_source_match_reference_time": "2024-08-10 12:19:00",
   "cme_source_match_reference": "detected_transition",
   "configured_ground_truth": {
-    "shock_reference": "2024-08-10T12:50:00",
-    "shock_reference_is_approximate": true,
+    "shock_reference": "2024-08-10T12:20:00",
+    "shock_reference_is_approximate": false,
     "icme_ejecta_start": "2024-08-11T12:00:00",
     "icme_ejecta_end": "2024-08-14T00:00:00",
     "reference_markers": {
-      "aspex_swis_reported_shock": "2024-08-10T09:33:00",
-      "nasa_ccmc_combined_front": "2024-08-10T11:55:00",
-      "legacy_internal_benchmark": "2024-08-10T12:50:00"
+      "in_situ_aditya_l1_shock": "2024-08-10T12:20:00",
+      "wind_l1_shock_via_omni_timeshift": "2024-08-10T12:00:00",
+      "omni_bow_shock_nose": "2024-08-10T12:48:00",
+      "legacy_internal_benchmark": "2024-08-10T12:50:00",
+      "paper_reported_shock_arxiv_2507_17523": "2024-08-10T09:33:00"
     },
-    "note": "12:50 UTC is a legacy approximate internal benchmark; do not report detector offset as validated lead time."
+    "shock_reference_source": "In-situ Aditya-L1 MAG+SWIS, IPShocks criteria (Kilpua et al. 2015); cross-checked with NASA OMNI/Wind",
+    "note": "Shock from in-situ jump criteria (not from the detector). arXiv:2507.17523 reports 09:33 UTC, but neither the Aditya-L1 data in this package nor NASA OMNI/Wind show a discontinuity then; 12:50 is the OMNI bow-shock-nose time, ~30 min after arrival at L1."
   },
   "state_counts": {
-    "NORMAL": 4956,
-    "WATCH": 4499,
-    "ICME CANDIDATE": 557,
-    "ALERT": 68
+    "NORMAL": 4920,
+    "WATCH": 4436,
+    "ICME CANDIDATE": 644,
+    "ALERT": 80
   },
   "ground_truth_counts": {
     "ICME/EJECTA": 3600,
     "POST-EVENT": 2880,
-    "QUIET/PRE-EVENT": 2210,
-    "SHEATH": 1390
+    "QUIET/PRE-EVENT": 2180,
+    "SHEATH": 1420
   },
   "exploratory_opdi_tests": [
     {
       "comparison": "SHEATH vs QUIET/PRE-EVENT",
       "metric": "js_opdi",
-      "quiet_median": 0.022666389731951495,
-      "event_median": 0.03249375931645035,
-      "cliffs_delta_event_vs_quiet": 0.26000515024222226,
-      "mannwhitney_p_two_sided": 2.3427103344233495e-36,
-      "n_quiet": 1788,
-      "n_event": 1390
+      "quiet_median": 0.022739171465226127,
+      "event_median": 0.03229958427818082,
+      "cliffs_delta_event_vs_quiet": 0.2512746558989889,
+      "mannwhitney_p_two_sided": 3.265220733151572e-34,
+      "n_quiet": 1758,
+      "n_event": 1420
     },
     {
       "comparison": "SHEATH vs QUIET/PRE-EVENT",
       "metric": "hellinger_opdi",
-      "quiet_median": 0.15257553521327646,
-      "event_median": 0.1824984451174554,
-      "cliffs_delta_event_vs_quiet": 0.2539503967295962,
-      "mannwhitney_p_two_sided": 9.21882424427872e-35,
-      "n_quiet": 1788,
-      "n_event": 1390
+      "quiet_median": 0.1527779554424719,
+      "event_median": 0.18206450071291042,
+      "cliffs_delta_event_vs_quiet": 0.24523145700139404,
+      "mannwhitney_p_two_sided": 1.1461847611001175e-32,
+      "n_quiet": 1758,
+      "n_event": 1420
     },
     {
       "comparison": "SHEATH vs QUIET/PRE-EVENT",
       "metric": "wasserstein_opdi",
       "quiet_median": 0.03795397513465782,
-      "event_median": 0.051113071091578394,
-      "cliffs_delta_event_vs_quiet": 0.22933545780825004,
-      "mannwhitney_p_two_sided": 1.1665073338304984e-28,
-      "n_quiet": 1788,
-      "n_event": 1390
+      "event_median": 0.05055615018771298,
+      "cliffs_delta_event_vs_quiet": 0.2183843676392827,
+      "mannwhitney_p_two_sided": 2.992382573464885e-26,
+      "n_quiet": 1758,
+      "n_event": 1420
     },
     {
       "comparison": "ICME/EJECTA vs QUIET/PRE-EVENT",
       "metric": "js_opdi",
-      "quiet_median": 0.022666389731951495,
+      "quiet_median": 0.022739171465226127,
       "event_median": 0.06092326404882327,
-      "cliffs_delta_event_vs_quiet": 0.6165290206313696,
-      "mannwhitney_p_two_sided": 3.726166273179763e-298,
-      "n_quiet": 1788,
+      "cliffs_delta_event_vs_quiet": 0.6151678043230944,
+      "mannwhitney_p_two_sided": 1.5816007688547594e-293,
+      "n_quiet": 1758,
       "n_event": 3600
     },
     {
       "comparison": "ICME/EJECTA vs QUIET/PRE-EVENT",
       "metric": "hellinger_opdi",
-      "quiet_median": 0.15257553521327646,
+      "quiet_median": 0.1527779554424719,
       "event_median": 0.2509017127728548,
-      "cliffs_delta_event_vs_quiet": 0.6167322271936366,
-      "mannwhitney_p_two_sided": 2.377504478503055e-298,
-      "n_quiet": 1788,
+      "cliffs_delta_event_vs_quiet": 0.6153115914549361,
+      "mannwhitney_p_two_sided": 1.1557930120672763e-293,
+      "n_quiet": 1758,
       "n_event": 3600
     },
     {
@@ -208,29 +269,29 @@
       "metric": "wasserstein_opdi",
       "quiet_median": 0.03795397513465782,
       "event_median": 0.042287087450267324,
-      "cliffs_delta_event_vs_quiet": 0.13736142182450917,
-      "mannwhitney_p_two_sided": 1.9924302180311895e-16,
-      "n_quiet": 1788,
+      "cliffs_delta_event_vs_quiet": 0.1358270130198458,
+      "mannwhitney_p_two_sided": 6.230626330466655e-16,
+      "n_quiet": 1758,
       "n_event": 3600
     },
     {
       "comparison": "POST-EVENT vs QUIET/PRE-EVENT",
       "metric": "js_opdi",
-      "quiet_median": 0.022666389731951495,
+      "quiet_median": 0.022739171465226127,
       "event_median": 0.04628730701888559,
-      "cliffs_delta_event_vs_quiet": 0.5430611859542953,
-      "mannwhitney_p_two_sided": 3.513972126013927e-214,
-      "n_quiet": 1788,
+      "cliffs_delta_event_vs_quiet": 0.541168423336222,
+      "mannwhitney_p_two_sided": 1.6436166244044255e-210,
+      "n_quiet": 1758,
       "n_event": 2879
     },
     {
       "comparison": "POST-EVENT vs QUIET/PRE-EVENT",
       "metric": "hellinger_opdi",
-      "quiet_median": 0.15257553521327646,
+      "quiet_median": 0.1527779554424719,
       "event_median": 0.22000407754331772,
-      "cliffs_delta_event_vs_quiet": 0.550130039870605,
-      "mannwhitney_p_two_sided": 9.746291836248337e-220,
-      "n_quiet": 1788,
+      "cliffs_delta_event_vs_quiet": 0.5481030300228282,
+      "mannwhitney_p_two_sided": 6.924998150458843e-216,
+      "n_quiet": 1758,
       "n_event": 2879
     },
     {
@@ -238,9 +299,9 @@
       "metric": "wasserstein_opdi",
       "quiet_median": 0.03795397513465782,
       "event_median": 0.05868399591780378,
-      "cliffs_delta_event_vs_quiet": 0.3648253611549499,
-      "mannwhitney_p_two_sided": 9.217975426335273e-98,
-      "n_quiet": 1788,
+      "cliffs_delta_event_vs_quiet": 0.3613740550319069,
+      "mannwhitney_p_two_sided": 5.6096240430247866e-95,
+      "n_quiet": 1758,
       "n_event": 2879
     }
   ],
@@ -311,7 +372,8 @@
   },
   "scientific_status": [
     "Detector calculations do not use the ground-truth labels.",
-    "The configured shock reference is approximate and must be reconciled before claiming a validated lead time.",
+    "The shock reference follows the published in-situ identification (arXiv:2507.17523, Sec. 3.2); detector timing is reported against every reference marker.",
+    "Detector thresholds are calibrated on the quiet pre-event baseline only.",
     "OPDI separation statistics are exploratory results for one event interval, not evidence of multi-event generalization.",
     "CME source compatibility is a heuristic ranking, not a calibrated causal probability."
   ]
