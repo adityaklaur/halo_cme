@@ -1,0 +1,245 @@
+{
+  "schema_version": 1,
+  "phase": 5,
+  "experiment_name": "Phase 5 OPDI central hypothesis ablation",
+  "status": "COMPLETE_EXPLORATORY_EVENTWISE_ABLATION",
+  "evidence_status": "EXPLORATORY_RESULTS_DO_NOT_SUPPORT_ADDED_OPDI_INFORMATION",
+  "target": "icme_binary",
+  "eligible_rows": 16602,
+  "independent_ready_intervals": [
+    "AUG2024_DEMO_INTERVAL",
+    "MAR2025_CIR_HSS_INTERVAL",
+    "OCT2024_ICME_INTERVAL",
+    "SEP2024_QUIET_INTERVAL"
+  ],
+  "folds": 4,
+  "modes": {
+    "Conventional": [
+      "proton_bulk_speed",
+      "proton_density",
+      "proton_thermal",
+      "alpha_proton_ratio",
+      "bmag_gse",
+      "Bx_gse",
+      "By_gse",
+      "Bz_gse"
+    ],
+    "OPDI only": [
+      "js_opdi",
+      "hellinger_opdi",
+      "wasserstein_opdi",
+      "d_opdi_dt"
+    ],
+    "Combined": [
+      "proton_bulk_speed",
+      "proton_density",
+      "proton_thermal",
+      "alpha_proton_ratio",
+      "bmag_gse",
+      "Bx_gse",
+      "By_gse",
+      "Bz_gse",
+      "js_opdi",
+      "hellinger_opdi",
+      "wasserstein_opdi",
+      "d_opdi_dt"
+    ]
+  },
+  "calibration": {
+    "method": "robust distance from training negative/control distribution",
+    "negative_score_quantile": 0.99,
+    "release_quantile": 0.95,
+    "persistence_minutes": 3,
+    "alarm_rule": "on after `persistence` minutes above the trigger quantile; off when the score drops below the release quantile (hysteresis)",
+    "alarm_merge_gap_minutes": 30,
+    "bootstrap_resamples": 500,
+    "minimum_feature_fraction": 0.7,
+    "combined_score": "equal-weight mean of conventional-group and OPDI-group robust anomaly scores"
+  },
+  "summary_metrics": [
+    {
+      "mode": "Conventional",
+      "fold": "ALL_EVENTWISE_FOLDS",
+      "records": 16602,
+      "positive_minutes": 7473,
+      "negative_minutes": 9129,
+      "positive_rate": 0.4501264907842429,
+      "tn": 7538,
+      "fp": 1591,
+      "fn": 3353,
+      "tp": 4120,
+      "precision": 0.7214148135177727,
+      "recall": 0.5513180784156296,
+      "f1": 0.6250000000000001,
+      "pr_auc": 0.8889126929601302,
+      "roc_auc": 0.8409270392435859,
+      "false_alarm_episodes": 18,
+      "false_alarms_per_day": 2.839303319093,
+      "positive_events": 2,
+      "detected_events": 2,
+      "detection_rate": 1.0,
+      "median_detection_delay_minutes": 175.0,
+      "missed_events": 0,
+      "pr_auc_scorable_folds": 1,
+      "roc_auc_scorable_folds": 1,
+      "pr_auc_chance_level": 0.5384036953485873,
+      "auc_note": "Mean over held-out folds containing both classes; single-class folds (all-quiet controls or all-event windows) have no defined AUC.",
+      "precision_ci95_low": 0.4068292526456382,
+      "precision_ci95_high": 0.961606445031363,
+      "recall_ci95_low": 0.3639138705610747,
+      "recall_ci95_high": 0.6700466995276485,
+      "f1_ci95_low": 0.39667017237597896,
+      "f1_ci95_high": 0.7530314837876128,
+      "false_alarms_per_day_ci95_low": 1.2724850658612328,
+      "false_alarms_per_day_ci95_high": 4.822580494245452
+    },
+    {
+      "mode": "OPDI only",
+      "fold": "ALL_EVENTWISE_FOLDS",
+      "records": 16602,
+      "positive_minutes": 7473,
+      "negative_minutes": 9129,
+      "positive_rate": 0.4501264907842429,
+      "tn": 8295,
+      "fp": 834,
+      "fn": 5814,
+      "tp": 1659,
+      "precision": 0.6654632972322503,
+      "recall": 0.22199919710959454,
+      "f1": 0.3329319686935581,
+      "pr_auc": 0.666734262828519,
+      "roc_auc": 0.5670840529622089,
+      "false_alarm_episodes": 18,
+      "false_alarms_per_day": 2.839303319093,
+      "positive_events": 2,
+      "detected_events": 2,
+      "detection_rate": 1.0,
+      "median_detection_delay_minutes": 116.0,
+      "missed_events": 0,
+      "pr_auc_scorable_folds": 1,
+      "roc_auc_scorable_folds": 1,
+      "pr_auc_chance_level": 0.5384036953485873,
+      "auc_note": "Mean over held-out folds containing both classes; single-class folds (all-quiet controls or all-event windows) have no defined AUC.",
+      "precision_ci95_low": 0.12631667727982104,
+      "precision_ci95_high": 0.9724543856458748,
+      "recall_ci95_low": 0.04067321178120617,
+      "recall_ci95_high": 0.452960169736267,
+      "f1_ci95_low": 0.06369774600751331,
+      "f1_ci95_high": 0.5651162329728817,
+      "false_alarms_per_day_ci95_low": 0.8140055231913564,
+      "false_alarms_per_day_ci95_high": 5.431215537473192
+    },
+    {
+      "mode": "Combined",
+      "fold": "ALL_EVENTWISE_FOLDS",
+      "records": 16602,
+      "positive_minutes": 7473,
+      "negative_minutes": 9129,
+      "positive_rate": 0.4501264907842429,
+      "tn": 7481,
+      "fp": 1648,
+      "fn": 4205,
+      "tp": 3268,
+      "precision": 0.6647681041497152,
+      "recall": 0.4373076408403586,
+      "f1": 0.5275647752038098,
+      "pr_auc": 0.7455859156221665,
+      "roc_auc": 0.6881711957394874,
+      "false_alarm_episodes": 26,
+      "false_alarms_per_day": 4.101215905356556,
+      "positive_events": 2,
+      "detected_events": 2,
+      "detection_rate": 1.0,
+      "median_detection_delay_minutes": 107.0,
+      "missed_events": 0,
+      "pr_auc_scorable_folds": 1,
+      "roc_auc_scorable_folds": 1,
+      "pr_auc_chance_level": 0.5384036953485873,
+      "auc_note": "Mean over held-out folds containing both classes; single-class folds (all-quiet controls or all-event windows) have no defined AUC.",
+      "precision_ci95_low": 0.31034836065573773,
+      "precision_ci95_high": 0.9210860092572503,
+      "recall_ci95_low": 0.23074631998554102,
+      "recall_ci95_high": 0.6407957819627844,
+      "f1_ci95_low": 0.2774137260330075,
+      "f1_ci95_high": 0.6932361044273003,
+      "false_alarms_per_day_ci95_low": 2.0567202133597964,
+      "false_alarms_per_day_ci95_high": 6.2912637617929885
+    }
+  ],
+  "improvements_vs_conventional": {
+    "opdi_minus_conventional_f1": -0.292068031306442,
+    "combined_minus_conventional_f1": -0.09743522479619027,
+    "opdi_minus_conventional_pr_auc": -0.2221784301316112,
+    "combined_minus_conventional_pr_auc": -0.14332677733796373,
+    "combined_minus_conventional_detection_rate": 0.0,
+    "combined_minus_conventional_false_alarms_per_day": 1.2619125862635556
+  },
+  "leakage_checks": [
+    {
+      "held_out_interval": "AUG2024_DEMO_INTERVAL",
+      "train_intervals": [
+        "MAR2025_CIR_HSS_INTERVAL",
+        "OCT2024_ICME_INTERVAL",
+        "SEP2024_QUIET_INTERVAL"
+      ],
+      "test_intervals": [
+        "AUG2024_DEMO_INTERVAL"
+      ],
+      "interval_leakage": false
+    },
+    {
+      "held_out_interval": "MAR2025_CIR_HSS_INTERVAL",
+      "train_intervals": [
+        "AUG2024_DEMO_INTERVAL",
+        "OCT2024_ICME_INTERVAL",
+        "SEP2024_QUIET_INTERVAL"
+      ],
+      "test_intervals": [
+        "MAR2025_CIR_HSS_INTERVAL"
+      ],
+      "interval_leakage": false
+    },
+    {
+      "held_out_interval": "OCT2024_ICME_INTERVAL",
+      "train_intervals": [
+        "AUG2024_DEMO_INTERVAL",
+        "MAR2025_CIR_HSS_INTERVAL",
+        "SEP2024_QUIET_INTERVAL"
+      ],
+      "test_intervals": [
+        "OCT2024_ICME_INTERVAL"
+      ],
+      "interval_leakage": false
+    },
+    {
+      "held_out_interval": "SEP2024_QUIET_INTERVAL",
+      "train_intervals": [
+        "AUG2024_DEMO_INTERVAL",
+        "MAR2025_CIR_HSS_INTERVAL",
+        "OCT2024_ICME_INTERVAL"
+      ],
+      "test_intervals": [
+        "SEP2024_QUIET_INTERVAL"
+      ],
+      "interval_leakage": false
+    }
+  ],
+  "scientific_guardrails": [
+    "Independent source intervals, not individual minutes, are held out for evaluation.",
+    "Thresholds and robust scaling are calibrated only on training-fold negative/control rows.",
+    "This is a transparent statistical ablation, not the Phase 6 machine-learning model.",
+    "November orientation-control rows are excluded because Phase 2/3 mark their Aditya-L1 modalities as incomplete.",
+    "Results are exploratory because the current Phase 2/3 dataset is not fully research-ready and some event boundaries are provisional or approximate.",
+    "Detection delay is calculated only when a positive boundary occurs inside the registered event window; constant positive windows without an exact onset are excluded from delay statistics.",
+    "Detection timing is not called early warning.",
+    "PR-AUC/ROC-AUC are averaged only over held-out folds that contain both classes; the count of such folds and the chance level (positive rate) are reported alongside.",
+    "Alarm episodes separated by less than the merge gap are counted once; confidence intervals use a day-block bootstrap."
+  ],
+  "outputs": {
+    "predictions": "outputs/sensitivity/in_situ_aditya_l1_shock/phase5/phase5_predictions.csv",
+    "fold_metrics": "outputs/sensitivity/in_situ_aditya_l1_shock/phase5/phase5_fold_metrics.csv",
+    "summary_metrics": "outputs/sensitivity/in_situ_aditya_l1_shock/phase5/phase5_summary_metrics.csv",
+    "detection_delays": "outputs/sensitivity/in_situ_aditya_l1_shock/phase5/phase5_detection_delays.csv",
+    "report": "outputs/sensitivity/in_situ_aditya_l1_shock/phase5/phase5_report.json"
+  }
+}

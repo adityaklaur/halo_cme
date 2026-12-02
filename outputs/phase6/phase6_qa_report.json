@@ -35,7 +35,7 @@
     {
       "name": "probabilities_valid",
       "passed": true,
-      "detail": "min=0.0, max=1.0"
+      "detail": "min=1.2538999343111964e-15, max=1.0"
     },
     {
       "name": "exploratory_guardrail",
@@ -55,7 +55,7 @@
     {
       "name": "phase4_to_phase6_tests_pass",
       "passed": true,
-      "detail": ".........                                                                [100%]\n9 passed in 15.60s"
+      "detail": ".........                                                                [100%]\n9 passed in 5.65s"
     }
   ],
   "full_suite_environment_note": "The complete legacy test suite additionally requires cdflib, netCDF4, and streamlit. Those packages are declared in requirements.txt but could not be installed in this offline QA runtime."

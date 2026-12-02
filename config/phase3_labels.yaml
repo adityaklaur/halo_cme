@@ -13,16 +13,19 @@ events:
 
   - event_id: "AUG2024_COMPLEX_ICME_01"
     policy: "ICME_SUBSTRUCTURE"
-    label_confidence: "LOW"
-    boundary_status: "CONFIGURED_PROTOTYPE"
+    label_confidence: "MEDIUM"
+    boundary_status: "IN_SITU_SHOCK_LITERATURE_ICME"
     pre_shock_label: "QUIET"
-    shock_reference: "2024-08-10T12:50:00"
-    shock_reference_status: "APPROXIMATE_INTERNAL_BENCHMARK"
+    # Identified with IPShocks jump criteria on Aditya-L1 data (src/shock_id.py),
+    # independent of the detector; consistent with Wind (~12:00 at L1) and the
+    # OMNI bow-shock-nose time (12:48).
+    shock_reference: "2024-08-10T12:20:00"
+    shock_reference_status: "IN_SITU_IPSHOCKS_CRITERIA"
     ejecta_start: "2024-08-11T12:00:00"
-    ejecta_start_status: "CONFIGURED_PROTOTYPE"
+    ejecta_start_status: "LITERATURE_ICME_WINDOW_ARXIV_2507_17523"
     ejecta_end: "2024-08-14T00:00:00"
-    ejecta_end_status: "CONFIGURED_PROTOTYPE"
-    notes: "Preserves the supplied Phase 3 boundary policy; not an authoritative event-catalog boundary."
+    ejecta_end_status: "LITERATURE_ICME_WINDOW_ARXIV_2507_17523"
+    notes: "Shock minute from in-situ jump criteria; ICME window from arXiv:2507.17523 Sec. 3.2. The paper's 09:33 UTC shock time is not supported by Aditya-L1 or OMNI/Wind data and the former 12:50 benchmark is the OMNI bow-shock-nose time; both are evaluated as sensitivity references."
 
   - event_id: "AUG2024_POST_EVENT_CONTROL_01"
     policy: "CONSTANT"

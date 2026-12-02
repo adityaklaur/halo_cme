@@ -1,71 +1,151 @@
 {
-  "project": "TopoCross-SWIS Aditya L2 Phase 2+3 final submission QA",
+  "project": "TopoCross-SWIS Aditya L2 Phases 2-6 final submission QA",
   "passed": true,
   "checks": [
     {
       "name": "feature_csv_exists",
       "passed": true,
-      "detail": "/workspace/scratch/7e29a8b58ff9/work/Halo Aditya L2/data/processed/aug2024_features_1min.csv"
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/data/processed/aug2024_features_1min.csv"
     },
     {
       "name": "pipeline_report_exists",
       "passed": true,
-      "detail": "/workspace/scratch/7e29a8b58ff9/work/Halo Aditya L2/data/processed/pipeline_report.json"
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/data/processed/pipeline_report.json"
     },
     {
       "name": "spectra_npz_exists",
       "passed": true,
-      "detail": "/workspace/scratch/7e29a8b58ff9/work/Halo Aditya L2/data/processed/aug2024_spectra_1min.npz"
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/data/processed/aug2024_spectra_1min.npz"
     },
     {
       "name": "static_dashboard_exists",
       "passed": true,
-      "detail": "/workspace/scratch/7e29a8b58ff9/work/Halo Aditya L2/outputs/TopoCross_dashboard.html"
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/outputs/TopoCross_dashboard.html"
     },
     {
       "name": "phase2_catalog_exists",
       "passed": true,
-      "detail": "/workspace/scratch/7e29a8b58ff9/work/Halo Aditya L2/data/scientific/phase2_event_catalog.csv"
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/data/scientific/phase2_event_catalog.csv"
     },
     {
       "name": "phase2_features_exists",
       "passed": true,
-      "detail": "/workspace/scratch/7e29a8b58ff9/work/Halo Aditya L2/data/scientific/phase2_feature_table.csv"
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/data/scientific/phase2_feature_table.csv"
     },
     {
       "name": "phase2_coverage_exists",
       "passed": true,
-      "detail": "/workspace/scratch/7e29a8b58ff9/work/Halo Aditya L2/data/scientific/phase2_modality_coverage.csv"
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/data/scientific/phase2_modality_coverage.csv"
     },
     {
       "name": "phase2_manifest_exists",
       "passed": true,
-      "detail": "/workspace/scratch/7e29a8b58ff9/work/Halo Aditya L2/data/scientific/phase2_manifest.json"
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/data/scientific/phase2_manifest.json"
     },
     {
       "name": "phase3_dataset_exists",
       "passed": true,
-      "detail": "/workspace/scratch/7e29a8b58ff9/work/Halo Aditya L2/outputs/phase3/phase3_ground_truth_dataset.csv"
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/outputs/phase3/phase3_ground_truth_dataset.csv"
     },
     {
       "name": "phase3_counts_exists",
       "passed": true,
-      "detail": "/workspace/scratch/7e29a8b58ff9/work/Halo Aditya L2/outputs/phase3/phase3_label_counts.csv"
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/outputs/phase3/phase3_label_counts.csv"
     },
     {
       "name": "phase3_events_exists",
       "passed": true,
-      "detail": "/workspace/scratch/7e29a8b58ff9/work/Halo Aditya L2/outputs/phase3/phase3_event_register.csv"
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/outputs/phase3/phase3_event_register.csv"
     },
     {
       "name": "phase3_boundaries_exists",
       "passed": true,
-      "detail": "/workspace/scratch/7e29a8b58ff9/work/Halo Aditya L2/outputs/phase3/phase3_boundary_register.csv"
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/outputs/phase3/phase3_boundary_register.csv"
     },
     {
       "name": "phase3_report_exists",
       "passed": true,
-      "detail": "/workspace/scratch/7e29a8b58ff9/work/Halo Aditya L2/outputs/phase3/phase3_report.json"
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/outputs/phase3/phase3_report.json"
+    },
+    {
+      "name": "phase4_dataset_exists",
+      "passed": true,
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/outputs/phase4/phase4_feature_dataset.csv"
+    },
+    {
+      "name": "phase4_dictionary_exists",
+      "passed": true,
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/outputs/phase4/phase4_feature_dictionary.csv"
+    },
+    {
+      "name": "phase4_summary_exists",
+      "passed": true,
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/outputs/phase4/phase4_event_summary.csv"
+    },
+    {
+      "name": "phase4_report_exists",
+      "passed": true,
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/outputs/phase4/phase4_report.json"
+    },
+    {
+      "name": "phase5_predictions_exists",
+      "passed": true,
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/outputs/phase5/phase5_predictions.csv"
+    },
+    {
+      "name": "phase5_folds_exists",
+      "passed": true,
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/outputs/phase5/phase5_fold_metrics.csv"
+    },
+    {
+      "name": "phase5_summary_exists",
+      "passed": true,
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/outputs/phase5/phase5_summary_metrics.csv"
+    },
+    {
+      "name": "phase5_delays_exists",
+      "passed": true,
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/outputs/phase5/phase5_detection_delays.csv"
+    },
+    {
+      "name": "phase5_report_exists",
+      "passed": true,
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/outputs/phase5/phase5_report.json"
+    },
+    {
+      "name": "phase6_predictions_exists",
+      "passed": true,
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/outputs/phase6/phase6_predictions.csv"
+    },
+    {
+      "name": "phase6_folds_exists",
+      "passed": true,
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/outputs/phase6/phase6_fold_metrics.csv"
+    },
+    {
+      "name": "phase6_summary_exists",
+      "passed": true,
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/outputs/phase6/phase6_summary_metrics.csv"
+    },
+    {
+      "name": "phase6_delays_exists",
+      "passed": true,
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/outputs/phase6/phase6_detection_delays.csv"
+    },
+    {
+      "name": "phase6_importance_exists",
+      "passed": true,
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/outputs/phase6/phase6_feature_importance.csv"
+    },
+    {
+      "name": "phase6_feature_list_exists",
+      "passed": true,
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/outputs/phase6/phase6_feature_list.csv"
+    },
+    {
+      "name": "phase6_report_exists",
+      "passed": true,
+      "detail": "/Users/adityaklaur/Desktop/git repo projects/halo_cme-main/outputs/phase6/phase6_report.json"
     },
     {
       "name": "zenodo_external_dataset_optional",
@@ -95,17 +175,17 @@
     {
       "name": "offset_anchor",
       "passed": true,
-      "detail": "-31.0"
+      "detail": "-1.0"
     },
     {
-      "name": "change_points_34",
+      "name": "change_points_40",
       "passed": true,
-      "detail": "34"
+      "detail": "40"
     },
     {
       "name": "states_present",
       "passed": true,
-      "detail": "{'NORMAL': 4956, 'WATCH': 4499, 'ICME CANDIDATE': 557, 'ALERT': 68}"
+      "detail": "{'NORMAL': 4920, 'WATCH': 4436, 'ICME CANDIDATE': 644, 'ALERT': 80}"
     },
     {
       "name": "watch_before_confirmed_alert",
@@ -140,7 +220,7 @@
     {
       "name": "phase2_complete_events_pass_modalities",
       "passed": true,
-      "detail": "{'BLK': 0.9765873015873016, 'MAG': 0.9864583333333332, 'TH1': 0.9996527777777776, 'TH2': 0.9996527777777776}"
+      "detail": "{'BLK': 0.9765873015873016, 'MAG': 0.9864583333333333, 'TH1': 0.9996527777777777, 'TH2': 0.9996527777777777}"
     },
     {
       "name": "phase2_only_november_is_blocked",
@@ -180,7 +260,7 @@
     {
       "name": "phase3_label_counts",
       "passed": true,
-      "detail": "{'QUIET': 2030, 'SHOCK': 1, 'SHEATH': 1389, 'ICME/EJECTA': 3600, 'COMPLEX_ICME': 2520, 'POST-ICME': 2880, 'CIR/HSS': 4320, 'ORIENTATION-CONTROL': 461}"
+      "detail": "{'QUIET': 2000, 'SHOCK': 1, 'SHEATH': 1419, 'ICME/EJECTA': 3600, 'COMPLEX_ICME': 2520, 'POST-ICME': 2880, 'CIR/HSS': 4320, 'ORIENTATION-CONTROL': 461}"
     },
     {
       "name": "phase3_only_november_blocked",
@@ -193,10 +273,90 @@
       "detail": "reference_rows=2"
     },
     {
+      "name": "phase4_records_match_phase3",
+      "passed": true,
+      "detail": "records=17201"
+    },
+    {
+      "name": "phase4_complete_feature_groups",
+      "passed": true,
+      "detail": "columns=160"
+    },
+    {
+      "name": "phase4_labels_not_used_as_features",
+      "passed": true,
+      "detail": "feature dictionary label-use flags"
+    },
+    {
+      "name": "phase4_only_november_blocked",
+      "passed": true,
+      "detail": "['NOV2024_ORIENTATION_CONTROL_01']"
+    },
+    {
+      "name": "phase5_three_required_modes",
+      "passed": true,
+      "detail": "['Conventional', 'OPDI only', 'Combined']"
+    },
+    {
+      "name": "phase5_eventwise_no_interval_leakage",
+      "passed": true,
+      "detail": "[{'held_out_interval': 'AUG2024_DEMO_INTERVAL', 'train_intervals': ['MAR2025_CIR_HSS_INTERVAL', 'OCT2024_ICME_INTERVAL', 'SEP2024_QUIET_INTERVAL'], 'test_intervals': ['AUG2024_DEMO_INTERVAL'], 'interval_leakage': False}, {'held_out_interval': 'MAR2025_CIR_HSS_INTERVAL', 'train_intervals': ['AUG2024_DEMO_INTERVAL', 'OCT2024_ICME_INTERVAL', 'SEP2024_QUIET_INTERVAL'], 'test_intervals': ['MAR2025_CIR_HSS_INTERVAL'], 'interval_leakage': False}, {'held_out_interval': 'OCT2024_ICME_INTERVAL', 'train_intervals': ['AUG2024_DEMO_INTERVAL', 'MAR2025_CIR_HSS_INTERVAL', 'SEP2024_QUIET_INTERVAL'], 'test_intervals': ['OCT2024_ICME_INTERVAL'], 'interval_leakage': False}, {'held_out_interval': 'SEP2024_QUIET_INTERVAL', 'train_intervals': ['AUG2024_DEMO_INTERVAL', 'MAR2025_CIR_HSS_INTERVAL', 'OCT2024_ICME_INTERVAL'], 'test_intervals': ['SEP2024_QUIET_INTERVAL'], 'interval_leakage': False}]"
+    },
+    {
+      "name": "phase5_november_excluded",
+      "passed": true,
+      "detail": "['AUG2024_DEMO_INTERVAL', 'MAR2025_CIR_HSS_INTERVAL', 'OCT2024_ICME_INTERVAL', 'SEP2024_QUIET_INTERVAL']"
+    },
+    {
+      "name": "phase5_october_delay_guardrail",
+      "passed": true,
+      "detail": "[nan, nan, nan]"
+    },
+    {
+      "name": "phase5_exploratory_status",
+      "passed": true,
+      "detail": "EXPLORATORY_RESULTS_DO_NOT_SUPPORT_ADDED_OPDI_INFORMATION"
+    },
+    {
+      "name": "phase6_three_required_models",
+      "passed": true,
+      "detail": "['Logistic Regression', 'Random Forest', 'Gradient Boosting']"
+    },
+    {
+      "name": "phase6_eventwise_no_interval_leakage",
+      "passed": true,
+      "detail": "[{'held_out_interval': 'AUG2024_DEMO_INTERVAL', 'train_intervals': ['MAR2025_CIR_HSS_INTERVAL', 'OCT2024_ICME_INTERVAL', 'SEP2024_QUIET_INTERVAL'], 'test_intervals': ['AUG2024_DEMO_INTERVAL'], 'interval_leakage': False}, {'held_out_interval': 'MAR2025_CIR_HSS_INTERVAL', 'train_intervals': ['AUG2024_DEMO_INTERVAL', 'OCT2024_ICME_INTERVAL', 'SEP2024_QUIET_INTERVAL'], 'test_intervals': ['MAR2025_CIR_HSS_INTERVAL'], 'interval_leakage': False}, {'held_out_interval': 'OCT2024_ICME_INTERVAL', 'train_intervals': ['AUG2024_DEMO_INTERVAL', 'MAR2025_CIR_HSS_INTERVAL', 'SEP2024_QUIET_INTERVAL'], 'test_intervals': ['OCT2024_ICME_INTERVAL'], 'interval_leakage': False}, {'held_out_interval': 'SEP2024_QUIET_INTERVAL', 'train_intervals': ['AUG2024_DEMO_INTERVAL', 'MAR2025_CIR_HSS_INTERVAL', 'OCT2024_ICME_INTERVAL'], 'test_intervals': ['SEP2024_QUIET_INTERVAL'], 'interval_leakage': False}]"
+    },
+    {
+      "name": "phase6_november_excluded",
+      "passed": true,
+      "detail": "['AUG2024_DEMO_INTERVAL', 'MAR2025_CIR_HSS_INTERVAL', 'OCT2024_ICME_INTERVAL', 'SEP2024_QUIET_INTERVAL']"
+    },
+    {
+      "name": "phase6_label_free_features",
+      "passed": true,
+      "detail": "features=79"
+    },
+    {
+      "name": "phase6_probabilities_valid",
+      "passed": true,
+      "detail": "range=(1.2538999343111964e-15, 1.0)"
+    },
+    {
+      "name": "phase6_exploratory_status",
+      "passed": true,
+      "detail": "COMPLETE_EXPLORATORY_BASELINE_ML / EXPLORATORY_NOT_RESEARCH_READY"
+    },
+    {
+      "name": "phase6_model_artifacts",
+      "passed": true,
+      "detail": "['gradient_boosting.joblib', 'logistic_regression.joblib', 'random_forest.joblib']"
+    },
+    {
       "name": "pytest_passes",
       "passed": true,
-      "detail": "============================= test session starts ==============================\nplatform linux -- Python 3.12.13, pytest-9.1.1, pluggy-1.6.0\nrootdir: /workspace/scratch/7e29a8b58ff9/work/Halo Aditya L2\nplugins: anyio-4.14.2\ncollected 19 items\n\ntests/test_opdi.py ...                                                   [ 15%]\ntests/test_phase2_dataset.py ....                                        [ 36%]\ntests/test_phase3_ground_truth.py .....                                  [ 63%]\ntests/test_regression.py ......                                          [ 94%]\ntests/test_ui_smoke.py .                                                 [100%]\n\n============================== 19 passed in 6.16s ==============================\n"
+      "detail": "97%]\ntests/test_ui_smoke.py .                                                 [100%]\n\n=============================== warnings summary ===============================\ntests/test_phase3_ground_truth.py::test_phase3_builder_consumes_complete_phase2_registry\ntests/test_phase3_ground_truth.py::test_phase3_builder_consumes_complete_phase2_registry\ntests/test_phase3_ground_truth.py::test_phase3_builder_consumes_complete_phase2_registry\n  /Users/adityaklaur/Desktop/git repo projects/halo_cme-main/src/ground_truth.py:43: Pandas4Warning: 'bool' is not supported as a fill value for float64 dtype. In a future version, calling fillna with an incompatible value will raise. Explicitly cast to a common dtype before filling.\n    return series.astype(str).str.strip().str.lower().map({\"true\": True, \"false\": False, \"1\": True, \"0\": False}).fillna(False)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n======================== 41 passed, 3 warnings in 9.53s ========================\n"
     }
   ],
-  "scientific_guardrail": "Phase 3 is valid across all Phase 2 windows, but research readiness remains false until valid Aditya-L1 SWIS and MAG data cover the November orientation control."
+  "scientific_guardrail": "Phases 4-6 are implemented and QA-tested, but research readiness remains false until valid Aditya-L1 SWIS and MAG data cover the November orientation control; Phase 5/6 evidence remains exploratory."
 }

@@ -33,3 +33,9 @@ modes:
     - hellinger_opdi
     - wasserstein_opdi
     - d_opdi_dt
+# Alarm hysteresis: an alarm starts after `persistence_minutes` above the
+# negative_score_quantile threshold and ends when the score falls below the
+# release_quantile threshold (both fitted on training-fold negatives only).
+release_quantile: 0.95
+alarm_merge_gap_minutes: 30
+bootstrap_resamples: 500

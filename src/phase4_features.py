@@ -154,8 +154,7 @@ def _attach_spectral_shape_features(root: Path, frame: pd.DataFrame) -> pd.DataF
         "th2_peak_energy_ev",
         "crossplane_log_peak_energy_ratio",
     ]
-    for column in spectral_columns:
-        frame[column] = np.nan
+    spectral = pd.DataFrame(np.nan, index=frame.index, columns=spectral_columns)
 
     cache: dict[Path, pd.DataFrame] = {}
     for spectra_name, index in frame.groupby("source_spectra_file", dropna=False).groups.items():
@@ -179,9 +178,8 @@ def _attach_spectral_shape_features(root: Path, frame: pd.DataFrame) -> pd.DataF
         spectra_frame = cache[path]
         timestamps = frame.loc[index, "timestamp"]
         aligned = spectra_frame.reindex(pd.DatetimeIndex(timestamps))
-        for column in spectral_columns:
-            frame.loc[index, column] = aligned[column].to_numpy()
-    return frame
+        spectral.loc[index, spectral_columns] = aligned[spectral_columns].to_numpy()
+    return pd.concat([frame.drop(columns=[c for c in spectral_columns if c in frame.columns]), spectral], axis=1)
 
 
 def _feature_dictionary(windows: list[int], primary_window: int) -> pd.DataFrame:
@@ -293,27 +291,31 @@ def build_phase4_features(root: Path, config_path: Path, output_dir: Path) -> di
         raise ValueError(f"Unsupported primary_opdi: {primary_opdi}")
 
     frame = frame.sort_values(["event_id", "timestamp"]).reset_index(drop=True)
+    # Build every derived column per event, then attach them in one concat
+    # (column-by-column insertion fragments the DataFrame and is slow).
+    parts: list[pd.DataFrame] = []
     for _, index in frame.groupby("event_id", sort=False).groups.items():
         g = frame.loc[index].copy()
+        cols: dict[str, np.ndarray] = {}
         t = g["timestamp"]
-        frame.loc[index, "d_proton_bulk_speed_dt"] = _time_derivative(g["proton_bulk_speed"], t).to_numpy()
-        frame.loc[index, "d_proton_density_dt"] = _time_derivative(g["proton_density"], t).to_numpy()
-        frame.loc[index, "d_bmag_gse_dt"] = _time_derivative(g["bmag_gse"], t).to_numpy()
+        cols["d_proton_bulk_speed_dt"] = _time_derivative(g["proton_bulk_speed"], t).to_numpy()
+        cols["d_proton_density_dt"] = _time_derivative(g["proton_density"], t).to_numpy()
+        cols["d_bmag_gse_dt"] = _time_derivative(g["bmag_gse"], t).to_numpy()
 
         for opdi in OPDI_COLUMNS:
             name = f"d_{opdi}_dt"
-            frame.loc[index, name] = _time_derivative(g[opdi], t).to_numpy()
-        frame.loc[index, "d_opdi_dt"] = _time_derivative(g[primary_opdi], t).to_numpy()
+            cols[name] = _time_derivative(g[opdi], t).to_numpy()
+        cols["d_opdi_dt"] = _time_derivative(g[primary_opdi], t).to_numpy()
 
         for base in ROLLING_CONVENTIONAL:
             for window in windows:
                 for stat in ["mean", "median", "variance"]:
                     name = f"{base}_rolling_{stat}_{window}m"
-                    frame.loc[index, name] = _rolling_past(g[base], window, stat).to_numpy()
+                    cols[name] = _rolling_past(g[base], window, stat).to_numpy()
 
-        frame.loc[index, "opdi_rolling_mean"] = _rolling_past(g[primary_opdi], primary_window, "mean").to_numpy()
-        frame.loc[index, "opdi_rolling_median"] = _rolling_past(g[primary_opdi], primary_window, "median").to_numpy()
-        frame.loc[index, "opdi_rolling_variance"] = _rolling_past(g[primary_opdi], primary_window, "variance").to_numpy()
+        cols["opdi_rolling_mean"] = _rolling_past(g[primary_opdi], primary_window, "mean").to_numpy()
+        cols["opdi_rolling_median"] = _rolling_past(g[primary_opdi], primary_window, "median").to_numpy()
+        cols["opdi_rolling_variance"] = _rolling_past(g[primary_opdi], primary_window, "variance").to_numpy()
 
         baseline_median = _rolling_past(g[primary_opdi], anomaly_window, "median", anomaly_min)
         baseline_mad = _rolling_past(g[primary_opdi], anomaly_window, "mad", anomaly_min)
@@ -328,8 +330,8 @@ def build_phase4_features(root: Path, config_path: Path, output_dir: Path) -> di
             fallback = 1e-6
         robust_scale = robust_scale.where(robust_scale > 1e-12, fallback)
         anomaly = (g[primary_opdi] - baseline_median).abs() / robust_scale
-        frame.loc[index, "opdi_anomaly"] = anomaly.to_numpy()
-        frame.loc[index, "opdi_persistence"] = _consecutive_true(anomaly >= anomaly_threshold).to_numpy()
+        cols["opdi_anomaly"] = anomaly.to_numpy()
+        cols["opdi_persistence"] = _consecutive_true(anomaly >= anomaly_threshold).to_numpy()
 
         density_base = _rolling_past(g["proton_density"], compression_window, "median")
         bmag_base = _rolling_past(g["bmag_gse"], compression_window, "median")
@@ -340,31 +342,40 @@ def build_phase4_features(root: Path, config_path: Path, output_dir: Path) -> di
         bmag_ratio = g["bmag_gse"] / bmag_base.replace(0, np.nan)
         speed_ratio = g["proton_bulk_speed"] / speed_base.replace(0, np.nan)
         pressure_ratio = pressure / pressure_base.replace(0, np.nan)
-        frame.loc[index, "density_compression_ratio"] = density_ratio.to_numpy()
-        frame.loc[index, "bmag_compression_ratio"] = bmag_ratio.to_numpy()
-        frame.loc[index, "speed_compression_ratio"] = speed_ratio.to_numpy()
-        frame.loc[index, "dynamic_pressure_proxy"] = pressure.to_numpy()
-        frame.loc[index, "dynamic_pressure_compression_ratio"] = pressure_ratio.to_numpy()
+        cols["density_compression_ratio"] = density_ratio.to_numpy()
+        cols["bmag_compression_ratio"] = bmag_ratio.to_numpy()
+        cols["speed_compression_ratio"] = speed_ratio.to_numpy()
+        cols["dynamic_pressure_proxy"] = pressure.to_numpy()
+        cols["dynamic_pressure_compression_ratio"] = pressure_ratio.to_numpy()
         compression = np.sqrt(
             np.maximum(density_ratio.to_numpy() - 1.0, 0.0) ** 2
             + np.maximum(bmag_ratio.to_numpy() - 1.0, 0.0) ** 2
             + np.maximum(speed_ratio.to_numpy() - 1.0, 0.0) ** 2
         )
-        frame.loc[index, "joint_compression_index"] = compression
+        cols["joint_compression_index"] = compression
+        parts.append(pd.DataFrame(cols, index=index))
+
+    derived = pd.concat(parts).reindex(frame.index)
+    frame = pd.concat([frame.drop(columns=[c for c in derived.columns if c in frame.columns]), derived], axis=1)
 
     frame = _attach_spectral_shape_features(root, frame)
-    frame["phase4_conventional_available_fraction"] = frame[CORE_CONVENTIONAL].notna().mean(axis=1)
     phase5_opdi_core = ["js_opdi", "hellinger_opdi", "wasserstein_opdi", "d_opdi_dt"]
-    frame["phase4_opdi_available_fraction"] = frame[phase5_opdi_core].notna().mean(axis=1)
-    frame["phase4_spectral_shape_complete"] = frame[
-        ["th1_th2_cosine_similarity", "crossplane_centroid_delta_ev", "crossplane_width_delta_ev"]
-    ].notna().all(axis=1)
     base_eligible = _as_bool(frame["eligible_for_exploratory_modeling"])
-    frame["phase4_ready_for_exploratory_ablation"] = (
-        base_eligible
-        & (frame["phase4_conventional_available_fraction"] >= 0.70)
-        & (frame["phase4_opdi_available_fraction"] >= 0.75)
-    )
+    conventional_fraction = frame[CORE_CONVENTIONAL].notna().mean(axis=1)
+    opdi_fraction = frame[phase5_opdi_core].notna().mean(axis=1)
+    readiness = pd.DataFrame({
+        "phase4_conventional_available_fraction": conventional_fraction,
+        "phase4_opdi_available_fraction": opdi_fraction,
+        "phase4_spectral_shape_complete": frame[
+            ["th1_th2_cosine_similarity", "crossplane_centroid_delta_ev", "crossplane_width_delta_ev"]
+        ].notna().all(axis=1),
+        "phase4_ready_for_exploratory_ablation": (
+            base_eligible
+            & (conventional_fraction >= 0.70)
+            & (opdi_fraction >= 0.75)
+        ),
+    }, index=frame.index)
+    frame = pd.concat([frame.drop(columns=[c for c in readiness.columns if c in frame.columns]), readiness], axis=1).copy()
 
     output_dir.mkdir(parents=True, exist_ok=True)
     paths = output_paths(output_dir)

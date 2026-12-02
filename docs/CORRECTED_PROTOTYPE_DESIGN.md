@@ -85,7 +85,7 @@ MAG NetCDF:
 
 ## Scientific Limits
 
-- The shock reference at 2024-08-10T12:50:00 is approximate.
+- The shock reference is 2024-08-10T12:20:00, identified in the Aditya-L1 data with IPShocks jump criteria (`src/shock_id.py`) and consistent with NASA OMNI/Wind. The former 12:50 value is the OMNI bow-shock-nose time; arXiv:2507.17523's 09:33 UTC is not supported by the data. All are kept as sensitivity references.
 - The dashboard timing offset is exploratory, not validated early-warning lead time.
 - The project is a single-event prototype, not a generalized ICME detector.
 - CME source ranking is a compatibility score, not probability or proof of causation.

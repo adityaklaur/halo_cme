@@ -44,11 +44,12 @@ def test_processed_dataset_contract_matches_final_scientific_profile():
 
 def test_primary_transition_regression_anchor():
     df = pd.read_csv(PROC / "aug2024_features_1min.csv", parse_dates=["timestamp"])
-    shock = pd.Timestamp("2024-08-10 12:50:00")
+    # In-situ shock from IPShocks criteria (src/shock_id.py), not from the detector.
+    shock = pd.Timestamp("2024-08-10 12:20:00")
     change_points = df[df["is_change_point"].astype(bool)]
     row = change_points.iloc[np.argmin(np.abs((change_points.timestamp - shock).dt.total_seconds()))]
     assert row.timestamp == pd.Timestamp("2024-08-10 12:19:00")
-    assert (row.timestamp - shock).total_seconds() / 60 == -31
+    assert (row.timestamp - shock).total_seconds() / 60 == -1
 
 
 def test_alert_starts_after_persistent_confirmation():
@@ -63,20 +64,19 @@ def test_alert_starts_after_persistent_confirmation():
 
 def test_archived_phase_js_medians_reproduced():
     df = pd.read_csv(PROC / "aug2024_features_1min.csv", parse_dates=["timestamp"])
-    quiet = df[df.timestamp < pd.Timestamp("2024-08-10 12:50")]["js_opdi"].median()
+    quiet = df[df.timestamp < pd.Timestamp("2024-08-10 12:20")]["js_opdi"].median()
     sheath = df[
-        (df.timestamp >= pd.Timestamp("2024-08-10 12:50"))
+        (df.timestamp >= pd.Timestamp("2024-08-10 12:20"))
         & (df.timestamp < pd.Timestamp("2024-08-11 12:00"))
     ]["js_opdi"].median()
     ejecta = df[
         (df.timestamp >= pd.Timestamp("2024-08-11 12:00"))
         & (df.timestamp < pd.Timestamp("2024-08-14 00:00"))
     ]["js_opdi"].median()
-    # Aditya L2 uses cdflib + tolerant TH1/TH2 pairing, so the quiet median is
-    # slightly different from FINAL's native exact-sync reader while preserving
-    # the same phase-separation story.
-    assert abs(quiet - 0.0226663897) < 1e-6
-    assert abs(sheath - 0.0324937593) < 1e-6
+    # Phase boundaries follow the in-situ shock (12:20 UTC) and the published
+    # ICME window (11 Aug 12:00 – 14 Aug 00:00 UT).
+    assert abs(quiet - 0.0227391715) < 1e-6
+    assert abs(sheath - 0.0322995843) < 1e-6
     assert abs(ejecta - 0.0609232640) < 1e-6
     assert quiet < sheath < ejecta
 

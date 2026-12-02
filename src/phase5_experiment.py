@@ -8,6 +8,13 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from src.eval_metrics import (
+    DEFAULT_MERGE_GAP_MINUTES,
+    alarm_with_hysteresis,
+    metric_row,
+    summary_row,
+)
+
 
 @dataclass(frozen=True)
 class Phase5Paths:
@@ -55,136 +62,6 @@ def _feature_score(frame: pd.DataFrame, features: list[str], center: pd.Series, 
     return score.where(available >= minimum_fraction)
 
 
-def _persist_predictions(frame: pd.DataFrame, raw: pd.Series, minutes: int) -> pd.Series:
-    if minutes <= 1:
-        return raw.fillna(False).astype(bool)
-    result = pd.Series(False, index=frame.index)
-    for _, index in frame.groupby("event_id", sort=False).groups.items():
-        flags = raw.loc[index].fillna(False).astype(bool).to_numpy()
-        run = 0
-        out = np.zeros(len(flags), dtype=bool)
-        for i, flag in enumerate(flags):
-            run = run + 1 if flag else 0
-            if run >= minutes:
-                out[i] = True
-        result.loc[index] = out
-    return result
-
-
-def _precision_recall_f1(y: np.ndarray, pred: np.ndarray) -> tuple[float, float, float]:
-    y = y.astype(int)
-    pred = pred.astype(int)
-    tp = int(np.sum((y == 1) & (pred == 1)))
-    fp = int(np.sum((y == 0) & (pred == 1)))
-    fn = int(np.sum((y == 1) & (pred == 0)))
-    precision = tp / (tp + fp) if tp + fp else 0.0
-    recall = tp / (tp + fn) if tp + fn else 0.0
-    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
-    return precision, recall, f1
-
-
-def _pr_auc(y: np.ndarray, score: np.ndarray) -> float:
-    valid = np.isfinite(score)
-    y = y[valid].astype(int)
-    score = score[valid].astype(float)
-    positives = int(y.sum())
-    if positives == 0 or positives == len(y):
-        return float("nan")
-    order = np.argsort(-score, kind="mergesort")
-    y_sorted = y[order]
-    tp = np.cumsum(y_sorted == 1)
-    fp = np.cumsum(y_sorted == 0)
-    recall = tp / positives
-    precision = tp / np.maximum(tp + fp, 1)
-    recall = np.concatenate([[0.0], recall])
-    precision = np.concatenate([[1.0], precision])
-    return float(np.trapezoid(precision, recall))
-
-
-def _false_alarm_episodes(frame: pd.DataFrame) -> int:
-    total = 0
-    negatives = frame.loc[frame["target_binary"] == 0].copy()
-    for _, g in negatives.groupby("event_id", sort=False):
-        pred = g.sort_values("timestamp")["predicted_binary"].astype(bool).to_numpy()
-        if len(pred):
-            total += int(pred[0]) + int(np.sum(pred[1:] & ~pred[:-1]))
-    return total
-
-
-def _event_detection_rows(frame: pd.DataFrame, mode: str, fold: str) -> list[dict]:
-    rows = []
-    for event_id, event in frame.groupby("event_id", sort=False):
-        event = event.sort_values("timestamp")
-        positive = event.loc[event["target_binary"] == 1]
-        if positive.empty:
-            continue
-        reference = positive["timestamp"].min()
-        detected = event.loc[event["predicted_binary"].astype(bool)]
-        detected_at = detected["timestamp"].min() if not detected.empty else pd.NaT
-        # A delay is meaningful only when the positive boundary occurs inside the
-        # registered event window. Constant positive windows (for example the
-        # approximate October complex-ICME window) do not provide an exact onset.
-        first_event_time = event["timestamp"].min()
-        onset_is_internal = bool(reference > first_event_time)
-        if onset_is_internal and pd.notna(detected_at):
-            detected_after_reference = event.loc[
-                (event["timestamp"] >= reference) & event["predicted_binary"].astype(bool)
-            ]
-            detected_for_delay = detected_after_reference["timestamp"].min() if not detected_after_reference.empty else pd.NaT
-        else:
-            detected_for_delay = pd.NaT
-        delay = (detected_for_delay - reference).total_seconds() / 60.0 if pd.notna(detected_for_delay) else np.nan
-        rows.append(
-            {
-                "mode": mode,
-                "fold": fold,
-                "event_id": event_id,
-                "independent_interval_id": event["independent_interval_id"].iloc[0],
-                "reference_positive_onset": reference if onset_is_internal else pd.NaT,
-                "onset_reference_status": "INTERNAL_LABELED_BOUNDARY" if onset_is_internal else "WINDOW_START_NOT_EXACT_ONSET",
-                "detected_at": detected_at,
-                "detected": bool(pd.notna(detected_at)),
-                "detection_delay_minutes": delay,
-            }
-        )
-    return rows
-
-
-def _metrics(frame: pd.DataFrame, mode: str, fold: str) -> tuple[dict, list[dict]]:
-    valid = frame["score"].notna()
-    y = frame.loc[valid, "target_binary"].astype(int).to_numpy()
-    pred = frame.loc[valid, "predicted_binary"].astype(bool).to_numpy()
-    score = frame.loc[valid, "score"].to_numpy(float)
-    precision, recall, f1 = _precision_recall_f1(y, pred)
-    delays = _event_detection_rows(frame.loc[valid], mode, fold)
-    positive_events = len(delays)
-    detected_events = sum(int(row["detected"]) for row in delays)
-    delay_values = [row["detection_delay_minutes"] for row in delays if np.isfinite(row["detection_delay_minutes"])]
-    false_episodes = _false_alarm_episodes(frame.loc[valid])
-    negative_minutes = int((frame.loc[valid, "target_binary"] == 0).sum())
-    negative_days = negative_minutes / 1440.0
-    row = {
-        "mode": mode,
-        "fold": fold,
-        "records": int(valid.sum()),
-        "positive_minutes": int(y.sum()),
-        "negative_minutes": int(len(y) - y.sum()),
-        "precision": precision,
-        "recall": recall,
-        "f1": f1,
-        "pr_auc": _pr_auc(y, score),
-        "false_alarm_episodes": int(false_episodes),
-        "false_alarms_per_day": false_episodes / negative_days if negative_days > 0 else np.nan,
-        "positive_events": positive_events,
-        "detected_events": detected_events,
-        "detection_rate": detected_events / positive_events if positive_events else np.nan,
-        "median_detection_delay_minutes": float(np.median(delay_values)) if delay_values else np.nan,
-        "missed_events": positive_events - detected_events,
-    }
-    return row, delays
-
-
-
 def _display_path(root: Path, path: Path) -> str:
     try:
         return str(path.relative_to(root))
@@ -198,6 +75,9 @@ def build_phase5_experiment(root: Path, config_path: Path, input_path: Path, out
     modeling_flag = str(config.get("modeling_flag", "eligible_for_exploratory_modeling"))
     quantile = float(config.get("negative_score_quantile", 0.99))
     persistence = int(config.get("persistence_minutes", 3))
+    release_quantile = float(config.get("release_quantile", 0.95))
+    merge_gap = int(config.get("alarm_merge_gap_minutes", DEFAULT_MERGE_GAP_MINUTES))
+    n_boot = int(config.get("bootstrap_resamples", 500))
     minimum_fraction = float(config.get("minimum_feature_fraction", 0.70))
     modes: dict[str, list[str]] = config.get("modes") or {}
     if set(modes) != {"Conventional", "OPDI only", "Combined"}:
@@ -271,18 +151,22 @@ def build_phase5_experiment(root: Path, config_path: Path, input_path: Path, out
             if negative_scores.empty:
                 raise ValueError(f"No finite negative calibration scores for {mode} / {held_out}")
             threshold = float(negative_scores.quantile(quantile))
+            release = float(negative_scores.quantile(min(release_quantile, quantile)))
             test_mode = test[["event_id", "independent_interval_id", "timestamp", "research_label", target]].copy()
             test_mode = test_mode.rename(columns={target: "target_binary"})
             test_mode["mode"] = mode
             test_mode["fold"] = held_out
             test_mode["score"] = mode_scores_test[mode].to_numpy()
             test_mode["threshold"] = threshold
+            test_mode["release_threshold"] = release
             raw_pred = test_mode["score"] >= threshold
             test_mode["raw_threshold_exceeded"] = raw_pred.fillna(False)
-            test_mode["predicted_binary"] = _persist_predictions(test_mode, raw_pred, persistence).to_numpy()
+            hold = test_mode["score"] >= release
+            test_mode["predicted_binary"] = alarm_with_hysteresis(test_mode, raw_pred, hold, persistence).to_numpy()
             predictions.append(test_mode)
-            metric, delays = _metrics(test_mode, mode, held_out)
+            metric, delays = metric_row(test_mode, "mode", mode, held_out, "score", merge_gap)
             metric["threshold"] = threshold
+            metric["release_threshold"] = release
             metric["train_negative_rows"] = int(len(negative_train))
             metric["train_positive_rows"] = int((train[target] == 1).sum())
             fold_metrics.append(metric)
@@ -291,11 +175,10 @@ def build_phase5_experiment(root: Path, config_path: Path, input_path: Path, out
     prediction_table = pd.concat(predictions, ignore_index=True)
     fold_metric_table = pd.DataFrame(fold_metrics)
     delay_table = pd.DataFrame(delay_rows)
-    summary_rows = []
-    for mode, mode_frame in prediction_table.groupby("mode", sort=False):
-        metric, delays = _metrics(mode_frame, mode, "ALL_EVENTWISE_FOLDS")
-        summary_rows.append(metric)
-    summary = pd.DataFrame(summary_rows)
+    summary = pd.DataFrame([
+        summary_row(mode_frame, fold_metric_table, "mode", mode, "score", merge_gap, n_boot)
+        for mode, mode_frame in prediction_table.groupby("mode", sort=False)
+    ])
 
     conventional = summary.set_index("mode").loc["Conventional"]
     opdi = summary.set_index("mode").loc["OPDI only"]
@@ -336,7 +219,11 @@ def build_phase5_experiment(root: Path, config_path: Path, input_path: Path, out
         "calibration": {
             "method": "robust distance from training negative/control distribution",
             "negative_score_quantile": quantile,
+            "release_quantile": release_quantile,
             "persistence_minutes": persistence,
+            "alarm_rule": "on after `persistence` minutes above the trigger quantile; off when the score drops below the release quantile (hysteresis)",
+            "alarm_merge_gap_minutes": merge_gap,
+            "bootstrap_resamples": n_boot,
             "minimum_feature_fraction": minimum_fraction,
             "combined_score": "equal-weight mean of conventional-group and OPDI-group robust anomaly scores",
         },
@@ -351,6 +238,8 @@ def build_phase5_experiment(root: Path, config_path: Path, input_path: Path, out
             "Results are exploratory because the current Phase 2/3 dataset is not fully research-ready and some event boundaries are provisional or approximate.",
             "Detection delay is calculated only when a positive boundary occurs inside the registered event window; constant positive windows without an exact onset are excluded from delay statistics.",
             "Detection timing is not called early warning.",
+            "PR-AUC/ROC-AUC are averaged only over held-out folds that contain both classes; the count of such folds and the chance level (positive rate) are reported alongside.",
+            "Alarm episodes separated by less than the merge gap are counted once; confidence intervals use a day-block bootstrap.",
         ],
         "outputs": {key: _display_path(root, value) for key, value in paths.__dict__.items()},
     }

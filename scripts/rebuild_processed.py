@@ -17,7 +17,7 @@ try:
 except Exception:  # pragma: no cover - only used if scipy is unavailable
     mannwhitneyu = None
 
-from src.detector_august import add_detector, add_ground_truth, evaluate_detection
+from src.detector_august import add_detector, add_ground_truth, evaluate_against_references, evaluate_detection
 from src.ground_truth import build_phase3_ground_truth
 from src.mag_reader import resample_mag_minute
 from src.scientific_dataset import build_phase2_dataset
@@ -70,13 +70,46 @@ def cliffs_delta_and_p(event, quiet) -> tuple[float, float]:
     return float(delta), float(p)
 
 
+# Columns produced from the raw TH1/TH2/BLK/MAG files. Everything after these
+# (robust z-scores, anomaly/transition scores, states, labels) is recomputed by
+# `postprocess`, so the detector can be re-run without the raw archives.
+BASE_COLUMNS = [
+    "timestamp", "js_opdi", "hellinger_opdi", "wasserstein_opdi", "proton_density",
+    "proton_bulk_speed", "proton_thermal", "alpha_density", "alpha_bulk_speed",
+    "alpha_thermal", "alpha_proton_ratio", "usable_opdi", "Bx_gse", "By_gse", "Bz_gse",
+    "Bx_gsm", "By_gsm", "Bz_gsm", "mag_quality_flag", "bmag_gse", "bmag_gsm",
+]
+
+
 def main() -> None:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Rebuild the August 2024 processed dataset")
+    parser.add_argument(
+        "--from-processed",
+        action="store_true",
+        help="re-run the detector, labels and statistics from data/processed/aug2024_features_1min.csv "
+        "(no raw CDF/NetCDF files needed)",
+    )
+    args = parser.parse_args()
     cfg = yaml.safe_load((ROOT / "config" / "prototype.yaml").read_text())
     grid = np.geomspace(
         cfg["swis"]["common_energy_min_ev"],
         cfg["swis"]["common_energy_max_ev"],
         cfg["swis"]["common_grid_points"],
     )
+    proc = ROOT / "data" / "processed"
+    if args.from_processed:
+        existing = pd.read_csv(proc / "aug2024_features_1min.csv", parse_dates=["timestamp"], low_memory=False)
+        merged = existing[[c for c in BASE_COLUMNS if c in existing.columns]].copy()
+        previous = json.loads((proc / "pipeline_report.json").read_text())
+        postprocess(cfg, grid, merged, previous.get("processed_dates", []), previous.get("daily_quality", {}))
+        return
+    merged, dates, reports = build_from_raw(cfg, grid)
+    postprocess(cfg, grid, merged, dates, reports)
+
+
+def build_from_raw(cfg: dict, grid: np.ndarray) -> tuple[pd.DataFrame, list[str], dict]:
     daily = ROOT / "data" / "processed" / "daily"
     daily.mkdir(parents=True, exist_ok=True)
     processing = cfg.get("processing", {})
@@ -121,6 +154,16 @@ def main() -> None:
     else:
         merged = swis.copy()
 
+    proc = ROOT / "data" / "processed"
+    proc.mkdir(parents=True, exist_ok=True)
+    combined = {}
+    for key in specs[0]:
+        combined[key] = specs[0][key] if key == "energy" else np.concatenate([s[key] for s in specs], axis=0)
+    np.savez_compressed(proc / "aug2024_spectra_1min.npz", **combined)
+    return merged, dates, reports
+
+
+def postprocess(cfg: dict, grid: np.ndarray, merged: pd.DataFrame, dates: list[str], reports: dict) -> None:
     event = cfg["event"]
     out, detector_report = add_detector(
         merged,
@@ -133,11 +176,6 @@ def main() -> None:
     proc = ROOT / "data" / "processed"
     proc.mkdir(parents=True, exist_ok=True)
     out.to_csv(proc / "aug2024_features_1min.csv", index=False)
-
-    combined = {}
-    for key in specs[0]:
-        combined[key] = specs[0][key] if key == "energy" else np.concatenate([s[key] for s in specs], axis=0)
-    np.savez_compressed(proc / "aug2024_spectra_1min.npz", **combined)
 
     metric_cols = [
         "js_opdi",
@@ -175,6 +213,8 @@ def main() -> None:
     tests_df.to_csv(proc / "state_statistical_tests.csv", index=False)
 
     eval_report = evaluate_detection(out, event["shock_time"])
+    references = {"configured_shock_reference": event["shock_time"], **event.get("reference_markers", {})}
+    eval_by_reference = evaluate_against_references(out, references)
     cps = out.loc[out.is_change_point.astype(bool)].copy()
     shock = pd.Timestamp(event["shock_time"])
     if len(cps):
@@ -210,10 +250,11 @@ def main() -> None:
         "common_energy_grid_ev": [float(grid[0]), float(grid[-1])],
         "common_energy_grid_points": int(len(grid)),
         "processed_dates": dates,
-        "missing_mag_dates_allowed": allow_missing_mag,
+        "missing_mag_dates_allowed": bool(cfg.get("processing", {}).get("allow_missing_mag", False)),
         "mean_daily_usable_fraction": float(np.nanmean(usable)) if usable else None,
         "detector": detector_report,
         "evaluation_against_configured_reference": eval_report,
+        "evaluation_against_each_reference_marker": eval_by_reference,
         "primary_transition_nearest_configured_reference": primary_transition,
         "cme_source_match_reference_time": str(source_match_time),
         "cme_source_match_reference": "detected_transition" if primary_transition else "configured_shock_reference",
@@ -223,6 +264,7 @@ def main() -> None:
             "icme_ejecta_start": event["sheath_end_icme_start"],
             "icme_ejecta_end": event["icme_end"],
             "reference_markers": event.get("reference_markers", {}),
+            "shock_reference_source": event.get("shock_reference_source"),
             "note": event.get("ground_truth_note", ""),
         },
         "state_counts": {k: int(v) for k, v in out.state.value_counts().items()},
@@ -231,7 +273,8 @@ def main() -> None:
         "daily_quality": reports,
         "scientific_status": [
             "Detector calculations do not use the ground-truth labels.",
-            "The configured shock reference is approximate and must be reconciled before claiming a validated lead time.",
+            "The shock reference follows the published in-situ identification (arXiv:2507.17523, Sec. 3.2); detector timing is reported against every reference marker.",
+            "Detector thresholds are calibrated on the quiet pre-event baseline only.",
             "OPDI separation statistics are exploratory results for one event interval, not evidence of multi-event generalization.",
             "CME source compatibility is a heuristic ranking, not a calibrated causal probability.",
         ],

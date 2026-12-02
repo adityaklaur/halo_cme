@@ -7,13 +7,15 @@ Research prototype for detecting, organizing, and labeling solar-wind disturbanc
 Run these commands from Terminal:
 
 ```bash
-cd "Halo Aditya L2"
+cd halo_cme
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python3 scripts/build_phases2_to6.py
+python3 scripts/run_pipeline.py --sensitivity   # detector, shock ID, Phases 2–6, label sensitivity
 streamlit run app.py
 ```
+
+`scripts/run_pipeline.py` is the single build entry point (`--through N` stops after Phase N, `--august raw` rebuilds August from raw files first). The older `build_phases2_*.py` scripts are thin wrappers around it.
 
 If `streamlit: command not found` appears, the wrong Python environment is active. Run `source .venv/bin/activate` again, then retry `streamlit run app.py`.
 
@@ -152,6 +154,15 @@ Dashboard features:
 - Select either a replay window or an exact custom UTC time range.
 - Use the Data Manager tab to inspect local raw-file coverage, upload more TH1/TH2/BLK/MAG files, open official data links, and evaluate uploaded processed CSV files.
 
+### Admin controls (uploads, deletes, rebuilds)
+
+Controls that modify files or start heavy rebuilds are only shown to administrators:
+
+- **Local runs:** enabled automatically.
+- **Streamlit Community Cloud:** disabled automatically, so public visitors can only view results.
+- **Unlock on a deployment:** add `admin_password = "…"` to the app's Streamlit secrets and enter it in the sidebar.
+- **Force on/off:** set the environment variable `TOPOCROSS_ADMIN=1` or `TOPOCROSS_ADMIN=0`.
+
 ## Add More Data From The UI
 
 In the Streamlit app, open **Data Manager** and upload:
@@ -191,7 +202,13 @@ Run OPDI unit tests:
 python3 -m pytest tests
 ```
 
-The regression tests expect the FINAL-style scientific profile: `10,080` rows, primary transition at `2024-08-10 12:19:00`, and `-31 min` offset from the approximate shock benchmark.
+The regression tests expect: `10,080` rows, the in-situ shock identified at `2024-08-10 12:20:00`, and the detector's primary transition at `2024-08-10 12:19:00` (`-1 min`). Because both use the same Aditya-L1 measurements, this agreement is a consistency check, not independent lead-time validation.
+
+Recreate the NASA OMNI reference series (committed under `data/external/omni/`) with:
+
+```bash
+python3 scripts/download_omni.py
+```
 
 Run the final submission QA:
 

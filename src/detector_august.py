@@ -51,10 +51,30 @@ def _transition_representatives(flag: np.ndarray, min_run: int = 2) -> tuple[np.
     return change_points, runs
 
 
+def calibrate_transition_steps(
+    frame: pd.DataFrame,
+    baseline_mask: pd.Series,
+    weights: dict[str, float],
+    lag: int,
+) -> dict[str, dict[str, float]]:
+    """Typical |x(t) - x(t-lag)| step size per channel, from the quiet baseline only.
+
+    The step median and robust scale are measured on the pre-event baseline so
+    the transition score never sees the disturbance it is meant to detect.
+    """
+    steps: dict[str, dict[str, float]] = {}
+    for column, weight in weights.items():
+        values = pd.to_numeric(frame[column], errors="coerce")
+        delta = (values - values.shift(lag)).abs()
+        median, scale = robust_center_scale(delta[baseline_mask])
+        steps[column] = {"median_step": median, "scale_step": scale, "weight": float(weight)}
+    return steps
+
+
 def _apply_state_machine(frame: pd.DataFrame, config: dict) -> pd.DataFrame:
     out = frame.copy()
     n = len(out)
-    watch_threshold = float(config.get("watch_threshold_combined", 2.8122751666908123))
+    watch_threshold = float(config["watch_threshold_combined"])
     transition_threshold = float(config.get("transition_threshold", 8.0))
     conventional_threshold = float(config.get("sustained_conventional_threshold", 3.0))
     alert_after = int(config.get("alert_after_transition_minutes", 1))
@@ -124,8 +144,18 @@ def add_detector(
     ).max(axis=1)
 
     transition = np.zeros(len(out), dtype=float)
-    step_config = config["transition_step_baseline"]
     lag = int(config.get("transition_lag_minutes", 4))
+    calibration = str(config.get("calibration", "baseline")).lower()
+    if calibration == "baseline":
+        # Recompute every threshold from the quiet pre-event baseline on each run.
+        step_config = calibrate_transition_steps(out, baseline_mask, config["transition_weights"], lag)
+        watch_threshold = float(
+            out.loc[baseline_mask, "combined_anomaly_score"].quantile(float(config.get("watch_quantile", 0.95)))
+        )
+    else:  # "fixed": legacy frozen constants from the config file
+        step_config = config["transition_step_baseline"]
+        watch_threshold = float(config["watch_threshold_combined"])
+    config = {**config, "watch_threshold_combined": watch_threshold}
     for column, step in step_config.items():
         delta = (pd.to_numeric(out[column], errors="coerce") - pd.to_numeric(out[column], errors="coerce").shift(lag)).abs()
         z = ((delta - float(step["median_step"])) / float(step["scale_step"])).clip(lower=0).fillna(0)
@@ -154,7 +184,9 @@ def add_detector(
         "opdi_only_threshold_q99": opdi_q99,
         "conventional_threshold_q99": conv_q99,
         "combined_baseline_q95": combined_q95,
-        "watch_threshold_combined": float(config.get("watch_threshold_combined", max(opdi_q95, combined_q95))),
+        "calibration": calibration,
+        "watch_quantile": float(config.get("watch_quantile", 0.95)),
+        "watch_threshold_combined": watch_threshold,
         "transition_threshold": transition_threshold,
         "transition_lag_minutes": lag,
         "transition_min_run_minutes": int(config.get("transition_min_run_minutes", 2)),
@@ -174,6 +206,11 @@ def add_ground_truth(frame: pd.DataFrame, shock_time: str, sheath_end_icme_start
     out.loc[(out["timestamp"] >= shock) & (out["timestamp"] < ejecta_start), "ground_truth_state"] = "SHEATH"
     out.loc[(out["timestamp"] >= ejecta_start) & (out["timestamp"] < ejecta_end), "ground_truth_state"] = "ICME/EJECTA"
     return out
+
+
+def evaluate_against_references(frame: pd.DataFrame, references: dict[str, str]) -> dict[str, dict[str, object]]:
+    """Detector timing against every reference marker (published and legacy)."""
+    return {name: evaluate_detection(frame, time) for name, time in references.items()}
 
 
 def evaluate_detection(frame: pd.DataFrame, shock_time: str) -> dict[str, object]:

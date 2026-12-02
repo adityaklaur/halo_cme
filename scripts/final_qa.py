@@ -103,10 +103,10 @@ def main() -> None:
         )
         add(
             "offset_anchor",
-            report["evaluation_against_configured_reference"]["nearest_change_offset_minutes"] == -31.0,
+            report["evaluation_against_configured_reference"]["nearest_change_offset_minutes"] == -1.0,
             str(report["evaluation_against_configured_reference"]["nearest_change_offset_minutes"]),
         )
-        add("change_points_34", int(df.is_change_point.astype(bool).sum()) == 34, str(int(df.is_change_point.astype(bool).sum())))
+        add("change_points_40", int(df.is_change_point.astype(bool).sum()) == 40, str(int(df.is_change_point.astype(bool).sum())))
         add("states_present", df["state"].notna().all(), str(df["state"].value_counts().to_dict()))
         around = df.set_index("timestamp").loc["2024-08-10 12:17:00":"2024-08-10 12:19:00"]
         add(
@@ -193,9 +193,9 @@ def main() -> None:
             f"unknown={(phase3['research_label'] == 'UNKNOWN').sum()}, duplicates={phase3[['event_id', 'timestamp']].duplicated().sum()}",
         )
         expected_labels = {
-            "QUIET": 2030,
+            "QUIET": 2000,
             "SHOCK": 1,
-            "SHEATH": 1389,
+            "SHEATH": 1419,
             "ICME/EJECTA": 3600,
             "COMPLEX_ICME": 2520,
             "POST-ICME": 2880,

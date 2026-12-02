@@ -25,8 +25,14 @@
     ],
     "common_grid_points": 64,
     "nearest_persistent_transition_expected": "2024-08-10 12:19 UTC",
-    "configured_approx_shock_reference": "2024-08-10 12:50 UTC",
-    "offset_minutes_expected": -31
+    "in_situ_shock_reference": "2024-08-10 12:20 UTC (IPShocks jump criteria; Wind/OMNI consistent)",
+    "offset_minutes_expected": -1,
+    "reference_markers": {
+      "wind_l1_via_omni": "~12:00 UTC",
+      "omni_bow_shock_nose": "12:48 UTC",
+      "legacy_internal_benchmark": "12:50 UTC",
+      "paper_reported_arxiv_2507_17523": "09:33 UTC (not supported by data)"
+    }
   },
   "operational_additions_from_aditya_l2": [
     "Streamlit Data Manager",
@@ -116,5 +122,6 @@
     "gradient_boosting_pr_auc": 0.37090869567625506,
     "research_ready": false
   },
-  "includes_phase6_qa_report": true
+  "includes_phase6_qa_report": true,
+  "omni_reference_note": "Normalized OMNI series are committed under data/external/omni/; recreate with scripts/download_omni.py."
 }

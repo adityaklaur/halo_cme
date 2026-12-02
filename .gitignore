@@ -11,7 +11,10 @@ data/raw/
 *.zip
 *.cdf
 *.nc
-data/external/
+data/external/*
+# Small normalized NASA OMNI reference series are committed (recreate with scripts/download_omni.py)
+!data/external/omni/
+data/external/omni/raw/
 data/processed/daily/
 
 # Keep final processed demo outputs in git:
